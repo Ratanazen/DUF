@@ -461,7 +461,12 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
                         }
 
                         let usb_error_line = if live_dev.connected {
-                            format!("[PASS] Connected — {} ({})", live_dev.display_name, live_dev.connection_mode)
+                            format!(
+                                "[PASS] Connected — {} ({}) | {}",
+                                live_dev.display_name,
+                                live_dev.connection_mode,
+                                live_dev.mode_guidance
+                            )
                         } else {
                             format!(
                                 "[USB ERROR] No Apple USB device (05ac:*) detected. Connect a data-capable USB-C cable to: {}",

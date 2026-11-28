@@ -4,7 +4,8 @@ use mac_dfu_toolkit::commands::safe_process::run_safe_command;
 use mac_dfu_toolkit::errors::AppError;
 use mac_dfu_toolkit::models::device::UsbConnectionState;
 use mac_dfu_toolkit::services::apple_device::{
-    classify_product_family, parse_ideviceinfo_output, parse_irecovery_device, AppleDeviceFamily,
+    classify_product_family, inspect_apple_sysfs_in, parse_ideviceinfo_output,
+    parse_irecovery_device, AppleDeviceFamily,
 };
 use mac_dfu_toolkit::services::usb::{parse_lsusb_output, scan_sysfs_usb};
 use mac_dfu_toolkit::services::usb_installer::{
@@ -136,4 +137,28 @@ fn test_removable_usb_filter_excludes_internal_nvme_and_generates_createinstallm
     assert!(cmds.contains("pkgutil --check-signature InstallAssistant.pkg"));
     assert!(cmds.contains("createinstallmedia"));
     assert!(cmds.contains("/Volumes/MyVolume"));
+}
+
+#[test]
+fn test_sysfs_detects_real_mac_mini_05ac_1901_usb_mode() {
+    let tmp = TempDir::new().unwrap();
+    let dev_dir = tmp.path().join("3-1");
+    fs::create_dir(&dev_dir).unwrap();
+    fs::write(dev_dir.join("idVendor"), "05ac\n").unwrap();
+    fs::write(dev_dir.join("idProduct"), "1901\n").unwrap();
+    fs::write(dev_dir.join("manufacturer"), "Apple Inc.\n").unwrap();
+    fs::write(dev_dir.join("product"), "Mac mini\n").unwrap();
+    fs::write(dev_dir.join("serial"), "C07GXXXXQ6NV\n").unwrap();
+    fs::write(dev_dir.join("bcdDevice"), "0901\n").unwrap();
+    fs::write(dev_dir.join("speed"), "480\n").unwrap();
+    fs::write(dev_dir.join("busnum"), "3\n").unwrap();
+    fs::write(dev_dir.join("devnum"), "7\n").unwrap();
+
+    let dev = inspect_apple_sysfs_in(tmp.path()).unwrap();
+    assert!(dev.connected);
+    assert_eq!(dev.family, AppleDeviceFamily::MacMini);
+    assert!(dev.display_name.contains("Mac mini"));
+    assert!(dev.product_type.contains("Macmini9,1"));
+    assert!(dev.connection_mode.contains("05ac:1901"));
+    assert!(dev.mode_guidance.contains("DFU Mode"));
 }

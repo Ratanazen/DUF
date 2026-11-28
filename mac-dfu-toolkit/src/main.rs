@@ -1,6 +1,8 @@
 //! Apple Silicon DFU Studio v2.0 — Native GTK4 + Libadwaita Desktop Application for Arch Linux x86_64.
 
 use mac_dfu_toolkit::app::run_application;
+use mac_dfu_toolkit::config::AppConfig;
+use mac_dfu_toolkit::services::apple_device::inspect_connected_apple_device;
 use std::fs;
 use tracing_subscriber::EnvFilter;
 
@@ -36,6 +38,23 @@ fn main() -> gtk4::glib::ExitCode {
             "[BLOCKED] Refusing to run Apple Silicon DFU Studio GUI as root (UID 0). Launch as a standard user."
         );
         return gtk4::glib::ExitCode::FAILURE;
+    }
+
+    // Read-only CLI self-test flag to inspect live connected Apple USB device without opening GUI
+    if std::env::args().any(|a| a == "--probe-usb") {
+        let cfg = AppConfig::load_default();
+        let dev = inspect_connected_apple_device(&cfg.candidate_dfu_usb_ids);
+        println!("Connected    : {}", dev.connected);
+        println!("Family       : {:?}", dev.family);
+        println!("Device Name  : {}", dev.display_name);
+        println!("Product Type : {}", dev.product_type);
+        println!("Mode         : {}", dev.connection_mode);
+        println!("OS Version   : {}", dev.os_version);
+        println!("Hardware IDs : {}", dev.hardware_ids);
+        println!("USB Summary  : {}", dev.usb_summary);
+        println!("Guidance     : {}", dev.mode_guidance);
+        println!("Source       : {}", dev.source);
+        return gtk4::glib::ExitCode::SUCCESS;
     }
 
     run_application()
