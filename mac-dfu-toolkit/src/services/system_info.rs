@@ -32,11 +32,10 @@ pub fn parse_df_bytes(df_output: &str) -> (u64, u64) {
 }
 
 pub fn query_disk_space_bytes(path: &Path) -> (u64, u64) {
-    let target = if path.exists() {
-        path
-    } else {
-        path.parent().unwrap_or_else(|| Path::new("/"))
-    };
+    let target = path
+        .ancestors()
+        .find(|p| p.exists())
+        .unwrap_or_else(|| Path::new("/"));
     let target_str = target.to_string_lossy();
     match run_safe_command("df", &["-B1", "--output=size,avail", &target_str], 4) {
         Ok(out) => parse_df_bytes(&out.stdout),

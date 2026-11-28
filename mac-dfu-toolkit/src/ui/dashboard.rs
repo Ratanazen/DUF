@@ -6,7 +6,7 @@ use crate::services::apple_device::{inspect_connected_apple_device, AppleDeviceF
 use crate::services::dependencies::check_all_dependencies;
 use crate::services::dfu_probe::libirecovery_contains_model;
 use crate::services::tasks::TaskState;
-use crate::services::validation::validate_local_file;
+use crate::services::validation::inspect_ipsw_manifest_fast;
 use crate::ui::UiContext;
 use gtk4::glib;
 use gtk4::prelude::*;
@@ -423,7 +423,7 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
                 let ipsw_res = if path_str.is_empty() {
                     None
                 } else {
-                    Some(validate_local_file(&PathBuf::from(&path_str), None, None))
+                    Some(inspect_ipsw_manifest_fast(&PathBuf::from(&path_str)))
                 };
                 let _ = tx.send((live_dev, deps_ok, deps_total, has_macmini_table, ipsw_res));
             });
@@ -476,47 +476,57 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
 
                         let (ipsw_line, ipsw_ok) = match ipsw_res {
                             None => (
-                                "[NOT SELECTED] Click 'Browse IPSW...' to select a .ipsw file for Mac update/restore.".to_string(),
+                                "[NOT SELECTED] មិនទាន់ជ្រើសរើសឯកសារ .ipsw ទេ — សូមចុច 'Browse IPSW...'".to_string(),
                                 false,
                             ),
                             Some(Ok(rep)) => {
+                                let size_gib = rep.size_bytes as f64 / (1024.0 * 1024.0 * 1024.0);
+                                let compat_kh = if rep.supports_macmini9_1 {
+                                    "ត្រូវគ្នា (Macmini9,1 VERIFIED)"
+                                } else {
+                                    "មិនត្រូវគ្នាជាមួយ Macmini9,1 ទេ!"
+                                };
                                 hero_ipsw_lbl.set_text(&format!(
-                                    "Selected IPSW: {} ({:.2} GiB) — [PASS] BuildManifest verified",
-                                    rep.filename,
-                                    rep.size_bytes as f64 / (1024.0 * 1024.0 * 1024.0)
+                                    "IPSW: macOS {} (Build {}) · {:.2} GiB · {}",
+                                    rep.product_version, rep.build_version, size_gib, compat_kh
                                 ));
                                 (
                                     format!(
-                                        "[PASS] {} ({:.2} GiB) | BuildManifest=OK | SHA-256: {}",
+                                        "[PASS] {} | macOS {} (Build {}) | {:.2} GiB | {} (គាំទ្រ {} ម៉ូដែល) — សម្រាប់ SHA-256 ពេញលេញ សូមប្រើផ្ទាំង Download Validation",
                                         rep.filename,
-                                        rep.size_bytes as f64 / (1024.0 * 1024.0 * 1024.0),
-                                        rep.sha256
+                                        rep.product_version,
+                                        rep.build_version,
+                                        size_gib,
+                                        compat_kh,
+                                        rep.supported_models_count
                                     ),
-                                    true,
+                                    rep.supports_macmini9_1,
                                 )
                             }
-                            Some(Err(e)) => (format!("[IPSW ERROR] {e}"), false),
+                            Some(Err(e)) => (format!("[IPSW ERROR] ឯកសារ IPSW មិនត្រឹមត្រូវ៖ {e}"), false),
                         };
 
                         let verdict = if !live_dev.connected {
-                            "BLOCKED — Connect Mac / Apple device via USB first (no device detected)."
+                            "BLOCKED — មិនទាន់រកឃើញ Mac តាម USB ទេ។ សូមដោតខ្សែ USB-C ទៅរន្ធខាងឆ្វេងបំផុត។"
+                        } else if live_dev.connection_mode.contains("05ac:1901") {
+                            "MAC CONNECTED (05ac:1901 — មិនទាន់ចូល DFU ទេ) — សូមបញ្ចូល Mac mini M1 ទៅ DFU Mode (05ac:1227) ឬប្រើ Finder Revive លើ Mac ទីពីរ។"
                         } else if !ipsw_ok {
-                            "WAITING FOR IPSW — Select & validate a compatible .ipsw file, or use official Mac Finder Revive."
+                            "WAITING FOR IPSW — សូមជ្រើសរើសឯកសារ .ipsw ដែលត្រូវគ្នាជាមួយ Macmini9,1។"
                         } else {
-                            "READY FOR OFFICIAL RECOVERY — Use Finder on a Mac host (Revive Mac first, then Restore Mac if needed). Linux auto-restore stays disabled for safety."
+                            "READY FOR OFFICIAL RECOVERY — ប្រើ Finder លើ Mac ទីពីរ (ជ្រើស Revive Mac មុន Restore Mac)។"
                         };
 
                         let full_report = format!(
-                            "=== ABOUT ALL — LIVE INSPECTION ===\n\
-                             Mac / Apple Device : {} ({})\n\
-                             Device Mode        : {}\n\
+                            "=== សង្ខេបព័ត៌មានទាំងអស់ (ABOUT ALL — LIVE INSPECTION) ===\n\
+                             ឧបករណ៍ Mac / Apple : {} ({})\n\
+                             ស្ថានភាព Mode       : {}\n\
                              Hardware IDs       : {}\n\
-                             USB Status / Error : {}\n\
-                             Host System        : {} ({} / {}) | Disk Free: {:.2} GiB\n\
-                             Installed Tools    : {}/{} ready | libirecovery Macmini9,1: {}\n\
-                             IPSW Update File   : {}\n\
-                             Update Verdict     : {}\n\
-                             Policy             : Activation Lock Bypass NOT SUPPORTED (https://al-support.apple.com/)",
+                             ស្ថានភាព USB / កំហុស : {}\n\
+                             ប្រព័ន្ធ Host Linux   : {} ({} / {}) | ទំហំទំនេរ៖ {:.2} GiB\n\
+                             ឧបករណ៍ដំឡើងរួច       : {}/{} ready | libirecovery Macmini9,1: {}\n\
+                             ឯកសារ IPSW Update : {}\n\
+                             លទ្ធផលសង្ខេប        : {}\n\
+                             គោលការណ៍សុវត្ថិភាព   : មិនគាំទ្រ Activation Lock Bypass ទេ (https://al-support.apple.com/)",
                             live_dev.display_name,
                             live_dev.product_type,
                             live_dev.connection_mode,

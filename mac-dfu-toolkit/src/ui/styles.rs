@@ -1,16 +1,15 @@
 //! Polished GTK4 CSS stylesheet for Apple Silicon DFU Studio v2.0.0.
-//! Applies a sleek indigo-to-teal glassmorphic Hero Showcase card, centered frosted Start button,
-//! crisp high-contrast device specs, and an integrated bottom progress & status strip.
+//! High-contrast dark & light theme compatibility on the indigo-to-teal Hero Showcase card.
 
 use gtk4::gdk::Display;
 use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_APPLICATION};
 
 const APP_CSS: &str = r#"
 .hero-showcase {
-    background: linear-gradient(160deg, #475885 0%, #24728a 52%, #0a8279 100%);
+    background-image: linear-gradient(160deg, #475885 0%, #24728a 52%, #0a8279 100%);
     border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
     color: #ffffff;
 }
 
@@ -28,48 +27,55 @@ const APP_CSS: &str = r#"
 .hero-spec-row {
     font-size: 13.5px;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.94);
+    color: rgba(255, 255, 255, 0.96);
 }
 
 .hero-spec-muted {
     font-size: 12.5px;
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.84);
 }
 
-.hero-ipsw-entry {
-    background: rgba(15, 23, 42, 0.30);
+entry.hero-ipsw-entry {
+    background-image: none;
+    background-color: rgba(15, 23, 42, 0.50);
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.24);
+    caret-color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.34);
     border-radius: 10px;
-    padding: 6px 10px;
+    padding: 6px 12px;
 }
 
-.hero-ipsw-entry:focus-within {
-    border-color: rgba(255, 255, 255, 0.65);
-}
-
-.hero-glass-btn {
-    background: rgba(255, 255, 255, 0.22);
+entry.hero-ipsw-entry text {
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.30);
+}
+
+entry.hero-ipsw-entry:focus-within {
+    border-color: rgba(255, 255, 255, 0.78);
+}
+
+button.hero-glass-btn {
+    background-image: none;
+    background-color: rgba(15, 23, 42, 0.45);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.42);
     border-radius: 10px;
     font-weight: 700;
-    padding: 9px 22px;
-    transition: background 150ms ease;
+    padding: 8px 18px;
 }
 
-.hero-glass-btn:hover {
-    background: rgba(255, 255, 255, 0.32);
-}
-
-.hero-glass-btn:active {
-    background: rgba(255, 255, 255, 0.16);
-}
-
-.hero-start-btn {
-    background: rgba(255, 255, 255, 0.26);
+button.hero-glass-btn label {
     color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.38);
+}
+
+button.hero-glass-btn:hover {
+    background-color: rgba(15, 23, 42, 0.65);
+}
+
+button.hero-start-btn {
+    background-image: none;
+    background-color: rgba(15, 23, 42, 0.48);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.52);
     border-radius: 10px;
     font-size: 15px;
     font-weight: 700;
@@ -77,24 +83,28 @@ const APP_CSS: &str = r#"
     min-height: 44px;
 }
 
-.hero-start-btn:hover {
-    background: rgba(255, 255, 255, 0.36);
+button.hero-start-btn label {
+    color: #ffffff;
+}
+
+button.hero-start-btn:hover {
+    background-color: rgba(15, 23, 42, 0.68);
 }
 
 .hero-progress trough {
     min-height: 6px;
     border-radius: 0px;
-    background: rgba(0, 0, 0, 0.22);
+    background-color: rgba(0, 0, 0, 0.25);
 }
 
 .hero-progress progress {
     min-height: 6px;
     border-radius: 0px;
-    background: #30d158;
+    background-color: #30d158;
 }
 
 .hero-status-strip {
-    background: rgba(0, 0, 0, 0.18);
+    background-color: rgba(0, 0, 0, 0.24);
     border-bottom-left-radius: 16px;
     border-bottom-right-radius: 16px;
     padding: 12px 18px;

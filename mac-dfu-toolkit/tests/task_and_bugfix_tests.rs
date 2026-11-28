@@ -3,8 +3,9 @@
 use mac_dfu_toolkit::errors::AppError;
 use mac_dfu_toolkit::models::ipsw::{CatalogSigningStatus, IpswEntry};
 use mac_dfu_toolkit::services::download::download_ipsw_with_cancel;
+use mac_dfu_toolkit::services::system_info::query_disk_space_bytes;
 use mac_dfu_toolkit::services::tasks::{TaskManager, TaskState};
-use mac_dfu_toolkit::services::validation::validate_local_file;
+use mac_dfu_toolkit::services::validation::{inspect_ipsw_manifest_fast, validate_local_file};
 use std::fs::File;
 use std::io::Write;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -79,4 +80,37 @@ fn test_task_manager_lifecycle_and_cancellation() {
 
     tm.clear_finished();
     assert_eq!(tm.list(None).len(), 0);
+}
+
+#[test]
+fn test_bugfix_fast_ipsw_manifest_and_nonexistent_disk_path() {
+    let tmp = TempDir::new().unwrap();
+    // Non-existent nested path should still walk ancestors and return real > 0 disk bytes
+    let nested = tmp.path().join("no_such_a/no_such_b/downloads");
+    let (total, free) = query_disk_space_bytes(&nested);
+    assert!(total > 0);
+    assert!(free > 0);
+
+    // Fast IPSW manifest inspection extracts ProductVersion, ProductBuildVersion & Macmini9,1
+    let ipsw = tmp.path().join("UniversalMac_15.6.1_24G90_Restore.ipsw");
+    {
+        let f = File::create(&ipsw).unwrap();
+        let mut z = ZipWriter::new(f);
+        z.start_file("BuildManifest.plist", SimpleFileOptions::default())
+            .unwrap();
+        z.write_all(
+            b"<plist><dict>\
+              <key>ProductVersion</key><string>15.6.1</string>\
+              <key>ProductBuildVersion</key><string>24G90</string>\
+              <key>SupportedProductTypes</key><array><string>Macmini9,1</string><string>Mac14,2</string></array>\
+              </dict></plist>",
+        )
+        .unwrap();
+        z.finish().unwrap();
+    }
+    let summary = inspect_ipsw_manifest_fast(&ipsw).unwrap();
+    assert_eq!(summary.product_version, "15.6.1");
+    assert_eq!(summary.build_version, "24G90");
+    assert!(summary.supports_macmini9_1);
+    assert_eq!(summary.supported_models_count, 2);
 }
