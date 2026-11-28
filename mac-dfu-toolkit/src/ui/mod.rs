@@ -7,6 +7,7 @@ pub mod reports;
 pub mod restore_guide;
 pub mod settings;
 pub mod sidebar;
+pub mod styles;
 pub mod tasks;
 pub mod usb_builder;
 pub mod validation;

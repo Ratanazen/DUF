@@ -68,42 +68,46 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
     header_row.append(&refresh_btn);
     container.append(&header_row);
 
-    // Front-Facing Device Hero Card (Icon on left + Device Specs on right + IPSW Input + Progress)
-    let hero_card = GtkBox::new(Orientation::Vertical, 14);
-    hero_card.add_css_class("card");
+    // Front-Facing Indigo-Teal Glassmorphic Hero Showcase Card
+    let hero_card = GtkBox::new(Orientation::Vertical, 0);
+    hero_card.add_css_class("hero-showcase");
     hero_card.set_margin_top(4);
     hero_card.set_margin_bottom(4);
 
-    let hero_inner = GtkBox::new(Orientation::Horizontal, 24);
-    hero_inner.set_margin_top(18);
-    hero_inner.set_margin_bottom(10);
-    hero_inner.set_margin_start(20);
-    hero_inner.set_margin_end(20);
+    let hero_inner = GtkBox::new(Orientation::Horizontal, 28);
+    hero_inner.set_margin_top(24);
+    hero_inner.set_margin_bottom(18);
+    hero_inner.set_margin_start(28);
+    hero_inner.set_margin_end(28);
 
     let device_icon = load_device_hero_icon();
+    device_icon.set_pixel_size(164);
 
-    let spec_col = GtkBox::new(Orientation::Vertical, 6);
+    let spec_col = GtkBox::new(Orientation::Vertical, 9);
     spec_col.set_hexpand(true);
     spec_col.set_valign(Align::Center);
 
     let hero_model_lbl = Label::new(Some("Scanning Apple USB Devices..."));
-    hero_model_lbl.add_css_class("title-3");
+    hero_model_lbl.add_css_class("hero-title");
     hero_model_lbl.set_xalign(0.0);
 
     let hero_chip_lbl = Label::new(Some("Product Type: —"));
+    hero_chip_lbl.add_css_class("hero-spec-row");
     hero_chip_lbl.set_xalign(0.0);
     hero_chip_lbl.set_selectable(true);
 
     let hero_os_lbl = Label::new(Some("OS / Mode: —"));
+    hero_os_lbl.add_css_class("hero-spec-row");
     hero_os_lbl.set_xalign(0.0);
     hero_os_lbl.set_selectable(true);
 
     let hero_usb_lbl = Label::new(Some("Hardware IDs: —"));
+    hero_usb_lbl.add_css_class("hero-spec-muted");
     hero_usb_lbl.set_xalign(0.0);
     hero_usb_lbl.set_selectable(true);
-    hero_usb_lbl.add_css_class("dim-label");
 
     let hero_ipsw_lbl = Label::new(Some("Selected IPSW: None selected"));
+    hero_ipsw_lbl.add_css_class("hero-spec-muted");
     hero_ipsw_lbl.set_xalign(0.0);
     hero_ipsw_lbl.set_wrap(true);
 
@@ -118,55 +122,65 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
     hero_card.append(&hero_inner);
 
     // IPSW Input File Picker Row inside Hero Card
-    let ipsw_row = GtkBox::new(Orientation::Horizontal, 8);
-    ipsw_row.set_margin_start(20);
-    ipsw_row.set_margin_end(20);
+    let ipsw_row = GtkBox::new(Orientation::Horizontal, 10);
+    ipsw_row.set_margin_start(28);
+    ipsw_row.set_margin_end(28);
+    ipsw_row.set_margin_bottom(14);
 
     let ipsw_entry = Entry::builder()
         .placeholder_text(
-            "Select or enter local .ipsw firmware file to validate for Mac update/restore...",
+            "Select or enter local .ipsw firmware file for Mac update / restore readiness...",
         )
         .hexpand(true)
         .build();
+    ipsw_entry.add_css_class("hero-ipsw-entry");
     let browse_btn = Button::with_label("Browse IPSW...");
-    let start_check_btn = Button::with_label("Start");
-    start_check_btn.add_css_class("suggested-action");
-    start_check_btn.add_css_class("pill");
-    start_check_btn.set_width_request(130);
-
+    browse_btn.add_css_class("hero-glass-btn");
     ipsw_row.append(&ipsw_entry);
     ipsw_row.append(&browse_btn);
-    ipsw_row.append(&start_check_btn);
     hero_card.append(&ipsw_row);
 
-    // Bottom Progress Bar, Status Footer, and Live "About All" Diagnostic Box
-    let progress_box = GtkBox::new(Orientation::Vertical, 8);
-    progress_box.set_margin_start(20);
-    progress_box.set_margin_end(20);
-    progress_box.set_margin_bottom(16);
+    // Centered Frosted Glass "Start" Action Button (matching reference layout)
+    let start_row = GtkBox::new(Orientation::Horizontal, 0);
+    start_row.set_halign(Align::Center);
+    start_row.set_margin_bottom(20);
+    let start_check_btn = Button::with_label("Start");
+    start_check_btn.add_css_class("hero-start-btn");
+    start_row.append(&start_check_btn);
+    hero_card.append(&start_row);
 
+    // Full-Width Accent Progress Bar + Bottom Status Strip
     let progress_bar = ProgressBar::new();
+    progress_bar.add_css_class("hero-progress");
     progress_bar.set_fraction(0.0);
-    let progress_status = Label::new(Some(
-        "Press 'Start' to inspect connected Mac/Apple USB device, check USB errors, system tools, and validate your selected .ipsw file.",
-    ));
-    progress_status.set_xalign(0.0);
-    progress_status.set_wrap(true);
-    progress_status.add_css_class("dim-label");
+    hero_card.append(&progress_bar);
 
+    let status_strip = GtkBox::new(Orientation::Horizontal, 0);
+    status_strip.add_css_class("hero-status-strip");
+    let progress_status = Label::new(Some(
+        "Press \"Start\" to inspect connected Mac / iPhone USB device, USB errors, host system, and IPSW readiness",
+    ));
+    progress_status.add_css_class("hero-status-text");
+    progress_status.set_hexpand(true);
+    progress_status.set_halign(Align::Center);
+    progress_status.set_wrap(true);
+    status_strip.append(&progress_status);
+    hero_card.append(&status_strip);
+    container.append(&hero_card);
+
+    // Structured Live "About All" Inspection Card below Hero
+    let report_card = GtkBox::new(Orientation::Vertical, 6);
+    report_card.add_css_class("card");
+    report_card.add_css_class("live-report-card");
     let live_summary_lbl = Label::new(Some(
-        "Press 'Start' to run full live inspection (Mac Mode, USB Errors, Host System, IPSW Update Readiness).",
+        "Press 'Start' above to view full live inspection (Mac Mode, USB Errors, Host System, IPSW Validation).",
     ));
     live_summary_lbl.set_xalign(0.0);
     live_summary_lbl.set_wrap(true);
     live_summary_lbl.set_selectable(true);
     live_summary_lbl.add_css_class("monospace");
-
-    progress_box.append(&progress_bar);
-    progress_box.append(&progress_status);
-    progress_box.append(&live_summary_lbl);
-    hero_card.append(&progress_box);
-    container.append(&hero_card);
+    report_card.append(&live_summary_lbl);
+    container.append(&report_card);
 
     // Host & Target Summary Group
     let host_group = adw::PreferencesGroup::builder()

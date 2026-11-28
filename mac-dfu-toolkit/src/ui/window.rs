@@ -9,6 +9,7 @@ use crate::ui::reports::build_reports_view;
 use crate::ui::restore_guide::build_restore_guide_view;
 use crate::ui::settings::{apply_theme, build_settings_view};
 use crate::ui::sidebar::build_sidebar;
+use crate::ui::styles::install_app_css;
 use crate::ui::tasks::build_tasks_view;
 use crate::ui::usb_builder::build_usb_builder_view;
 use crate::ui::validation::build_validation_view;
@@ -71,6 +72,7 @@ fn build_about_view() -> ScrolledWindow {
 }
 
 pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::ApplicationWindow {
+    install_app_css();
     apply_theme(ctx.config.borrow().theme);
 
     let polling_active = Rc::new(Cell::new(false));

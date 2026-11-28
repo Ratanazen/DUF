@@ -1,0 +1,125 @@
+//! Polished GTK4 CSS stylesheet for Apple Silicon DFU Studio v2.0.0.
+//! Applies a sleek indigo-to-teal glassmorphic Hero Showcase card, centered frosted Start button,
+//! crisp high-contrast device specs, and an integrated bottom progress & status strip.
+
+use gtk4::gdk::Display;
+use gtk4::{CssProvider, STYLE_PROVIDER_PRIORITY_APPLICATION};
+
+const APP_CSS: &str = r#"
+.hero-showcase {
+    background: linear-gradient(160deg, #475885 0%, #24728a 52%, #0a8279 100%);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+    color: #ffffff;
+}
+
+.hero-showcase label {
+    color: #ffffff;
+}
+
+.hero-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: #ffffff;
+}
+
+.hero-spec-row {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.hero-spec-muted {
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.78);
+}
+
+.hero-ipsw-entry {
+    background: rgba(15, 23, 42, 0.30);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 10px;
+    padding: 6px 10px;
+}
+
+.hero-ipsw-entry:focus-within {
+    border-color: rgba(255, 255, 255, 0.65);
+}
+
+.hero-glass-btn {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 10px;
+    font-weight: 700;
+    padding: 9px 22px;
+    transition: background 150ms ease;
+}
+
+.hero-glass-btn:hover {
+    background: rgba(255, 255, 255, 0.32);
+}
+
+.hero-glass-btn:active {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.hero-start-btn {
+    background: rgba(255, 255, 255, 0.26);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    min-width: 220px;
+    min-height: 44px;
+}
+
+.hero-start-btn:hover {
+    background: rgba(255, 255, 255, 0.36);
+}
+
+.hero-progress trough {
+    min-height: 6px;
+    border-radius: 0px;
+    background: rgba(0, 0, 0, 0.22);
+}
+
+.hero-progress progress {
+    min-height: 6px;
+    border-radius: 0px;
+    background: #30d158;
+}
+
+.hero-status-strip {
+    background: rgba(0, 0, 0, 0.18);
+    border-bottom-left-radius: 16px;
+    border-bottom-right-radius: 16px;
+    padding: 12px 18px;
+}
+
+.hero-status-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.live-report-card {
+    border-radius: 12px;
+    padding: 14px 16px;
+}
+"#;
+
+pub fn install_app_css() {
+    let provider = CssProvider::new();
+    provider.load_from_data(APP_CSS);
+    if let Some(display) = Display::default() {
+        gtk4::style_context_add_provider_for_display(
+            &display,
+            &provider,
+            STYLE_PROVIDER_PRIORITY_APPLICATION,
+        );
+    }
+}
