@@ -31,7 +31,7 @@ pub fn build_diagnostics_view(ctx: UiContext) -> ScrolledWindow {
     container.append(&top);
 
     let status_group = adw::PreferencesGroup::builder()
-        .title("Environment & Network")
+        .title("Environment &amp; Network")
         .build();
     let net_row = adw::ActionRow::builder()
         .title("Apple Support HTTPS Connectivity")

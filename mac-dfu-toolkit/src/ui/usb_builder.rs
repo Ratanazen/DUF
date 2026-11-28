@@ -137,7 +137,7 @@ pub fn build_usb_builder_view(ctx: UiContext) -> ScrolledWindow {
 
     // 4. Bootloader & OpenCore Reference (Apple Silicon vs Intel vs Legacy OCLP)
     let boot_group = adw::PreferencesGroup::builder()
-        .title("4. Bootloader, EFI & OpenCore Compatibility Reference")
+        .title("4. Bootloader, EFI &amp; OpenCore Compatibility Reference")
         .description("Choose the right boot method for your Mac architecture")
         .build();
 

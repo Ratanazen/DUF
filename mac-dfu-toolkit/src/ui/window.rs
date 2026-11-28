@@ -40,7 +40,7 @@ fn build_about_view() -> ScrolledWindow {
     ver.add_css_class("dim-label");
 
     let info_group = adw::PreferencesGroup::builder()
-        .title("Purpose & Safety Boundaries")
+        .title("Purpose &amp; Safety Boundaries")
         .build();
     for (k, v) in [
         (

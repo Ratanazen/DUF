@@ -58,7 +58,7 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
 
     // Real DFU / Kernel Diagnostic Probes (journalctl -k, irecovery -q, idevicerestore --help)
     let probe_group = adw::PreferencesGroup::builder()
-        .title("DFU & Kernel Diagnostic Probes (Read-Only)")
+        .title("DFU &amp; Kernel Diagnostic Probes (Read-Only)")
         .description("Runs real system utilities with timeouts and bounded output")
         .build();
 

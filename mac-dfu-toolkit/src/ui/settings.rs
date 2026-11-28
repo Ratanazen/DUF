@@ -36,7 +36,7 @@ pub fn build_settings_view(ctx: UiContext) -> ScrolledWindow {
     let cfg = ctx.config.borrow().clone();
 
     let appearance_group = adw::PreferencesGroup::builder()
-        .title("Appearance & Accessibility")
+        .title("Appearance &amp; Accessibility")
         .build();
 
     let theme_dd = DropDown::new(
@@ -66,7 +66,7 @@ pub fn build_settings_view(ctx: UiContext) -> ScrolledWindow {
     container.append(&appearance_group);
 
     let diag_group = adw::PreferencesGroup::builder()
-        .title("Diagnostics, Network & Storage")
+        .title("Diagnostics, Network &amp; Storage")
         .build();
 
     let target_names: Vec<&str> = TargetModel::ALL

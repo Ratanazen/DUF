@@ -100,7 +100,7 @@ pub fn build_restore_guide_view() -> ScrolledWindow {
 
     // Dedicated Activation Lock Safety Help Panel (Section 9)
     let lock_group = adw::PreferencesGroup::builder()
-        .title("Activation Lock Safety & Legitimate Recovery")
+        .title("Activation Lock Safety &amp; Legitimate Recovery")
         .description(
             "Activation Lock is an ownership-protection mechanism. Bypass is NOT supported.",
         )

@@ -184,11 +184,13 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
 
     // Host & Target Summary Group
     let host_group = adw::PreferencesGroup::builder()
-        .title("Host & Target Summary")
+        .title("Host &amp; Target Summary")
         .description("Read-only Arch Linux host telemetry and selected Apple target")
         .build();
 
-    let os_row = adw::ActionRow::builder().title("Host OS & Kernel").build();
+    let os_row = adw::ActionRow::builder()
+        .title("Host OS &amp; Kernel")
+        .build();
     let arch_row = adw::ActionRow::builder().title("Host Architecture").build();
     let disk_row = adw::ActionRow::builder().title("Disk Free Space").build();
     let usb_row = adw::ActionRow::builder()
