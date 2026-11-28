@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" width="180" height="120">
+  <defs>
+    <linearGradient id="screenGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c273a"/>
+      <stop offset="100%" stop-color="#0f1724"/>
+    </linearGradient>
+    <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#dce3ee"/>
+      <stop offset="100%" stop-color="#9aa5b5"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="90" cy="102" rx="74" ry="8" fill="#000000" fill-opacity="0.22"/>
+  <!-- Display bezel -->
+  <rect x="28" y="16" width="124" height="76" rx="7" fill="#181d26" stroke="#a6b0bf" stroke-width="2"/>
+  <!-- Display panel -->
+  <rect x="33" y="21" width="114" height="64" rx="3" fill="url(#screenGrad)"/>
+  <!-- Subtle camera notch -->
+  <rect x="82" y="21" width="16" height="4" rx="2" fill="#0d1016"/>
+  <!-- Aluminum base -->
+  <path d="M12 92 L168 92 L160 100 L20 100 Z" fill="url(#lidGrad)" stroke="#7c8799" stroke-width="1"/>
+  <rect x="76" y="92" width="28" height="3" rx="1.5" fill="#7c8799"/>
+</svg>

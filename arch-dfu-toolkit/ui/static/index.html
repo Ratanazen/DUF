@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arch Linux DFU Restore Toolkit — macOS Full Build Pack UI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left macOS-Style Sidebar -->
+    <aside class="sidebar">
+      <div class="window-controls">
+        <span class="dot dot-red" title="Read-Only Diagnostic Shell"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="sidebar-title">DFU Toolkit v1.0</span>
+      </div>
+
+      <div class="sidebar-badge">
+        <span class="badge-dot" id="sidebarDfuDot"></span>
+        <span id="sidebarDfuStatus">Checking DFU...</span>
+      </div>
+
+      <nav class="nav-list" aria-label="Main Navigation">
+        <div class="nav-group-label">System &amp; Hardware</div>
+        <button class="nav-item active" data-view="about-mac">
+          <span class="nav-icon"></span>
+          <span>About This Mac</span>
+        </button>
+        <button class="nav-item" data-view="macos-versions">
+          <span class="nav-icon">◈</span>
+          <span>All macOS Versions</span>
+        </button>
+        <button class="nav-item" data-view="mac-models">
+          <span class="nav-icon">⬡</span>
+          <span>All Mac Models</span>
+        </button>
+
+        <div class="nav-group-label">Diagnostics &amp; Build Pack</div>
+        <button class="nav-item" data-view="usb-dfu">
+          <span class="nav-icon">⚡</span>
+          <span>USB &amp; DFU Monitor</span>
+        </button>
+        <button class="nav-item" data-view="file-inspector">
+          <span class="nav-icon">◫</span>
+          <span>IPSW / PKG / DMG</span>
+        </button>
+        <button class="nav-item" data-view="stack-builder">
+          <span class="nav-icon">⚙</span>
+          <span>Stack &amp; Dependencies</span>
+        </button>
+        <button class="nav-item" data-view="readiness-reports">
+          <span class="nav-icon">🛡</span>
+          <span>Readiness &amp; Reports</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="policy-pill">
+          <strong>Activation Lock Bypass</strong>
+          <span>NOT SUPPORTED</span>
+        </div>
+        <div class="host-mini" id="sidebarHostMini">Arch Linux x86_64</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">About This Mac</h1>
+          <p class="subtitle" id="pageSubtitle">Hardware identity, Apple Silicon DFU status, and Arch Linux host telemetry</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="mode-chip" id="modeChip">Mode A: Read-Only</span>
+          <button class="btn btn-secondary" id="themeToggleBtn" title="Toggle Dark / Light Theme">☀ / ☾</button>
+          <button class="btn btn-primary" id="refreshAllBtn">↻ Refresh</button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: ABOUT THIS MAC -->
+      <section class="view active" id="view-about-mac">
+        <div class="grid-2">
+          <!-- Authentic About This Mac Hero Card -->
+          <div class="card about-mac-card">
+            <div class="about-mac-header">
+              <div class="mac-selector-row">
+                <label for="aboutMacSelect">Inspect Mac Model:</label>
+                <select id="aboutMacSelect" class="select-input"></select>
+              </div>
+              <span class="status-pill" id="aboutConnectionBadge">Disconnected (Preview)</span>
+            </div>
+
+            <div class="about-mac-hero">
+              <div class="mac-artwork" id="macArtwork"></div>
+              <h2 id="aboutMacName">Mac mini (M1, 2020)</h2>
+              <p class="about-mac-sub" id="aboutMacModelId">Macmini9,1 · Apple Silicon</p>
+            </div>
+
+            <div class="spec-list" id="aboutMacSpecs"></div>
+
+            <div class="dfu-guide-box">
+              <h3>DFU Port &amp; Entry Sequence</h3>
+              <p class="dfu-port-text" id="aboutDfuPort"></p>
+              <ol class="dfu-steps" id="aboutDfuSteps"></ol>
+            </div>
+          </div>
+
+          <!-- Right Column: Host Arch Linux System + Stack Summary -->
+          <div class="stack-col">
+            <div class="card">
+              <div class="card-header">
+                <h3>Arch Linux Host System</h3>
+                <span class="status-pill ok" id="hostArchBadge">Arch Linux</span>
+              </div>
+              <div class="spec-list" id="hostSystemSpecs"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>DFU / libimobiledevice Stack</h3>
+                <span class="status-pill" id="stackSupportBadge">Checking...</span>
+              </div>
+              <div class="spec-list" id="stackSummarySpecs"></div>
+            </div>
+
+            <div class="card notice-card">
+              <h3>Activation Lock Policy</h3>
+              <p id="activationLockText">
+                DFU Restore reinstalls firmware and macOS. It does not remove server-side Find My Activation Lock.
+              </p>
+              <ul class="compact-list">
+                <li>Previous owner removes the Mac from Find My (`icloud.com/find`).</li>
+                <li>Previous owner authenticates with their Apple Account.</li>
+                <li>Apple Support reviews original proof of purchase.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ALL MACOS VERSIONS -->
+      <section class="view" id="view-macos-versions">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>All macOS Versions — Full Build Pack Matrix</h3>
+              <p class="muted">Compare Apple Silicon &amp; Intel support, DFU IPSW availability, and Mac-host USB installer commands.</p>
+            </div>
+          </div>
+          <div class="macos-grid" id="macosVersionsGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Legitimate Mac-Host USB Installer Generator (<code>createinstallmedia</code>)</h3>
+            <span class="status-pill warn">Run on Mac Host (e.g. MacBook Pro 2019 Intel)</span>
+          </div>
+          <p class="muted">
+            Arch Linux cannot replicate Apple's <code>hdiutil</code> / <code>asr</code> / APFS bootable blessing.
+            Select a macOS version and your USB volume name to generate the exact official Apple command for your support Mac:
+          </p>
+          <div class="form-row">
+            <div class="field">
+              <label for="usbMacosSelect">macOS Version</label>
+              <select id="usbMacosSelect" class="select-input"></select>
+            </div>
+            <div class="field">
+              <label for="usbVolumeInput">USB Volume Name (in <code>/Volumes/</code>)</label>
+              <input id="usbVolumeInput" class="text-input" type="text" value="MyVolume" placeholder="MyVolume" />
+            </div>
+            <div class="field field-btn">
+              <button class="btn btn-primary" id="copyCreateCmdBtn">Copy Command</button>
+            </div>
+          </div>
+          <pre class="code-block" id="createInstallMediaCmd"></pre>
+        </div>
+      </section>
+
+      <!-- VIEW 3: ALL MAC MODELS -->
+      <section class="view" id="view-mac-models">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3>All Supported Mac Models (Apple Silicon &amp; Intel T2)</h3>
+              <p class="muted">Click any Mac card to open its full hardware profile &amp; DFU guide in <strong>About This Mac</strong>.</p>
+            </div>
+            <div class="filter-bar">
+              <input id="modelSearchInput" class="text-input" type="search" placeholder="Search Macmini9,1, M1, M4, T2..." />
+              <select id="modelFamilyFilter" class="select-input">
+                <option value="ALL">All Families</option>
+                <option value="Mac mini">Mac mini</option>
+                <option value="MacBook Air">MacBook Air</option>
+                <option value="MacBook Pro">MacBook Pro</option>
+                <option value="iMac">iMac</option>
+                <option value="Mac Studio">Mac Studio</option>
+              </select>
+            </div>
+          </div>
+          <div class="models-grid" id="macModelsGrid"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: USB & DFU MONITOR -->
+      <section class="view" id="view-usb-dfu">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Apple USB &amp; DFU Status (Read-Only)</h3>
+              <button class="btn btn-secondary" id="rescanUsbBtn">↻ Scan USB / DFU</button>
+            </div>
+            <div id="dfuLiveSummary"></div>
+            <h4 class="sub-heading">Apple Devices (Vendor <code>05ac</code>)</h4>
+            <pre class="code-block" id="appleUsbOutput">Loading...</pre>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Connected USB Devices (<code>lsusb</code>)</h3>
+            </div>
+            <pre class="code-block" id="allUsbOutput">Loading...</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Block Devices (<code>lsblk</code> — Strictly Read-Only Reference)</h3>
+            <span class="status-pill warn">Never formats or modifies disks</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="blockDevicesTable">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Size</th>
+                  <th>Transport</th>
+                  <th>Removable</th>
+                  <th>Model</th>
+                  <th>Filesystem</th>
+                  <th>Mountpoints</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: IPSW / PKG / DMG INSPECTOR -->
+      <section class="view" id="view-file-inspector">
+        <div class="card">
+          <div class="card-header">
+            <h3>IPSW / PKG / DMG Read-Only Inspector &amp; Validator</h3>
+            <span class="status-pill ok">Non-Destructive</span>
+          </div>
+          <p class="muted">
+            Validates <code>.ipsw</code> ZIP structure &amp; <code>BuildManifest.plist</code> (never trusts filename alone),
+            inspects <code>.pkg</code> contents via <code>bsdtar -tf</code>, and identifies <code>.dmg</code> format without mounting.
+          </p>
+          <div class="form-row">
+            <div class="field field-grow">
+              <label for="inspectPathInput">Local File Path (<code>.ipsw</code>, <code>.pkg</code>, or <code>.dmg</code>)</label>
+              <input id="inspectPathInput" class="text-input" type="text" placeholder="/path/to/UniversalMac_15.x_Restore.ipsw" />
+            </div>
+            <div class="field field-btn">
+              <button class="btn btn-primary" id="runInspectBtn">Inspect File</button>
+            </div>
+          </div>
+
+          <div id="discoveredFilesWrap">
+            <h4 class="sub-heading">Discovered Files in <code>downloads/</code></h4>
+            <div id="discoveredFilesList" class="chip-list"></div>
+          </div>
+
+          <div id="inspectResultBox" class="inspect-result hidden"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 6: STACK & DEPENDENCIES -->
+      <section class="view" id="view-stack-builder">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Arch Linux Packages</h3>
+              <span class="status-pill">Installed Check</span>
+            </div>
+            <div class="pkg-grid" id="archPackagesGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>libimobiledevice Stack &amp; Dry-Run Builder</h3>
+              <button class="btn btn-primary" id="runDryBuildBtn">Run Build Dry-Run</button>
+            </div>
+            <div class="spec-list" id="pkgConfigList"></div>
+            <h4 class="sub-heading">Isolated Non-Root Build Preview (<code>build_stack.sh --dry-run</code>)</h4>
+            <pre class="code-block" id="dryBuildOutput">Click "Run Build Dry-Run" to preview upstream clone &amp; isolated build steps without modifying your system.</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 7: READINESS & REPORTS -->
+      <section class="view" id="view-readiness-reports">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <h3>Mode C Restore Readiness — 6 Safety Gates</h3>
+              <span class="status-pill danger">Mode C Disabled</span>
+            </div>
+            <p class="muted">
+              Destructive restore cannot be triggered from the web UI. All 6 safety gates must pass in CLI mode with
+              <code>ENABLE_RESTORE_MODE="true"</code> and typing <code>ERASE AND RESTORE MAC</code>.
+            </p>
+            <div class="gates-list" id="safetyGatesList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Official Apple Recovery Workflow</h3>
+              <span class="status-pill ok">Recommended</span>
+            </div>
+            <ol class="dfu-steps">
+              <li>Connect a data-capable USB-C cable from your host Mac (e.g. MacBook Pro 2019 Intel) to the <strong>leftmost Thunderbolt/USB-C port</strong> (nearest Ethernet) on the Mac mini M1.</li>
+              <li>Unplug Mac mini power for 10 seconds, hold the power button while reconnecting power, and hold ~3 seconds until the amber light appears.</li>
+              <li>Open <strong>Finder</strong> (macOS Sonoma 14+) or <strong>Apple Configurator 2</strong> on the host Mac.</li>
+              <li>Select <strong>Revive Mac</strong> first (preserves user data and repairs firmware/recoveryOS).</li>
+              <li>Only select <strong>Restore Mac</strong> if Revive fails and all important data is backed up.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3>Diagnostic Reports &amp; Logs</h3>
+            <button class="btn btn-primary" id="generateReportBtn">＋ Generate Full Diagnostic Report</button>
+          </div>
+          <div class="grid-reports">
+            <div>
+              <h4 class="sub-heading">Reports (<code>reports/</code>)</h4>
+              <div class="doc-list" id="reportsList"></div>
+              <h4 class="sub-heading">Recent Logs (<code>logs/</code>)</h4>
+              <div class="doc-list" id="logsList"></div>
+            </div>
+            <div>
+              <h4 class="sub-heading" id="docViewerTitle">Select a report or log to inspect</h4>
+              <pre class="code-block doc-viewer" id="docViewerContent">No document selected.</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+[toolkit]
+name = "Arch macOS Upgrade & Recovery Toolkit"
+version = "2.0.0"
+default_mode = "diagnostic"
+dry_run = false
+
+[safety]
+restore_mode_enabled = false
+require_explicit_confirmation = true
+confirmation_phrase = "ERASE AND RESTORE MAC"
+allow_automatic_disk_selection = false
+
+[target]
+device_name = "Mac mini M1 (2020)"
+model_identifier = "Macmini9,1"
+board_config = "j274ap"
+cpid = "0x8103"
+bdid = "0x22"
+architecture = "Apple Silicon"
+dfu_port = "Leftmost Thunderbolt/USB-C port (closest to the Ethernet port on the rear)"
+
+[apple_sources]
+security_releases_url = "https://support.apple.com/en-us/100100"
+sequoia_compat_url = "https://support.apple.com/en-us/120282"
+request_timeout_seconds = 10
+stale_threshold_hours = 72
+allow_beta_releases = false
+
+[ipsw_manager]
+catalog_api_template = "https://api.ipsw.me/v4/device/{model}?type=ipsw"
+verified_apple_cdn_hosts = [
+  "updates.cdn-apple.com",
+  "updates-http.cdn-apple.com",
+  "appldnld.apple.com",
+]
+downloads_dir = "downloads"
+metadata_dir = "downloads/ipsw_metadata"
+disk_headroom_gb = 2.0
+allow_unverified_cdn = false
+
+[usb]
+apple_vendor_id = "05ac"
+dfu_product_id = "1227"
+recovery_product_id = "1281"
+
+[dependencies]
+upstream_org_url = "https://github.com/libimobiledevice"
+tracked_repos = [
+  "libplist",
+  "libimobiledevice-glue",
+  "libtatsu",
+  "libusbmuxd",
+  "libimobiledevice",
+  "libirecovery",
+  "idevicerestore",
+]
+arch_packages = [
+  "base-devel",
+  "git",
+  "python",
+  "cmake",
+  "meson",
+  "ninja",
+  "pkgconf",
+  "libusb",
+  "openssl",
+  "curl",
+  "libzip",
+  "readline",
+  "usbutils",
+  "unzip",
+  "libarchive",
+]

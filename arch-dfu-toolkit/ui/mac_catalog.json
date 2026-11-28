@@ -1,0 +1,374 @@
+{
+  "macos_versions": [
+    {
+      "id": "macos-26-tahoe",
+      "name": "macOS Tahoe",
+      "version": "26.x",
+      "codename": "Tahoe",
+      "release_year": 2025,
+      "darwin_major": 25,
+      "architectures": ["Apple Silicon", "Select Intel"],
+      "ipsw_dfu_supported": true,
+      "installer_app": "Install macOS Tahoe.app",
+      "status": "Latest",
+      "color": "#0A84FF",
+      "notes": "Requires latest upstream libimobiledevice/idevicerestore or macOS Finder/Apple Configurator for DFU restore."
+    },
+    {
+      "id": "macos-15-sequoia",
+      "name": "macOS Sequoia",
+      "version": "15.x",
+      "codename": "Sequoia",
+      "release_year": 2024,
+      "darwin_major": 24,
+      "architectures": ["Apple Silicon", "Intel (2018+)"],
+      "ipsw_dfu_supported": true,
+      "installer_app": "Install macOS Sequoia.app",
+      "status": "Supported",
+      "color": "#30D158",
+      "notes": "Primary target for Mac mini M1 (2020) and MacBook Pro 2019 Intel. USB installer requires Mac-host createinstallmedia."
+    },
+    {
+      "id": "macos-14-sonoma",
+      "name": "macOS Sonoma",
+      "version": "14.x",
+      "codename": "Sonoma",
+      "release_year": 2023,
+      "darwin_major": 23,
+      "architectures": ["Apple Silicon", "Intel (2018+)"],
+      "ipsw_dfu_supported": true,
+      "installer_app": "Install macOS Sonoma.app",
+      "status": "Supported",
+      "color": "#BF5AF2",
+      "notes": "Introduces native Finder DFU Revive/Restore on host Macs without requiring Apple Configurator 2."
+    },
+    {
+      "id": "macos-13-ventura",
+      "name": "macOS Ventura",
+      "version": "13.x",
+      "codename": "Ventura",
+      "release_year": 2022,
+      "darwin_major": 22,
+      "architectures": ["Apple Silicon", "Intel (2017+)"],
+      "ipsw_dfu_supported": true,
+      "installer_app": "Install macOS Ventura.app",
+      "status": "Security Maintenance",
+      "color": "#FF9F0A",
+      "notes": "Supported on M1/M2 Macs and 2017+ Intel Macs."
+    },
+    {
+      "id": "macos-12-monterey",
+      "name": "macOS Monterey",
+      "version": "12.x",
+      "codename": "Monterey",
+      "release_year": 2021,
+      "darwin_major": 21,
+      "architectures": ["Apple Silicon", "Intel (2015+)"],
+      "ipsw_dfu_supported": true,
+      "installer_app": "Install macOS Monterey.app",
+      "status": "Legacy",
+      "color": "#5E5CE6",
+      "notes": "Supported on M1 family and older Intel Macs."
+    },
+    {
+      "id": "macos-11-big-sur",
+      "name": "macOS Big Sur",
+      "version": "11.x",
+      "codename": "Big Sur",
+      "release_year": 2020,
+      "darwin_major": 20,
+      "architectures": ["Apple Silicon (M1)", "Intel (2013+)"],
+      "ipsw_dfu_supported": true,
+      "installer_app": "Install macOS Big Sur.app",
+      "status": "Legacy",
+      "color": "#FF375F",
+      "notes": "Original shipping macOS for Mac mini M1 (2020) and first-generation Apple Silicon Macs."
+    },
+    {
+      "id": "macos-10-15-catalina",
+      "name": "macOS Catalina",
+      "version": "10.15.x",
+      "codename": "Catalina",
+      "release_year": 2019,
+      "darwin_major": 19,
+      "architectures": ["Intel Only (T2/Legacy)"],
+      "ipsw_dfu_supported": false,
+      "installer_app": "Install macOS Catalina.app",
+      "status": "Legacy (Intel Only)",
+      "color": "#64D2FF",
+      "notes": "Intel Macs only (T2 Macs use bridgeOS IPSW for DFU revive/restore; macOS itself installs via Internet Recovery or USB)."
+    }
+  ],
+  "mac_models": [
+    {
+      "product_type": "Macmini9,1",
+      "name": "Mac mini (M1, 2020)",
+      "family": "Mac mini",
+      "chip": "Apple M1 (t8103)",
+      "architecture": "Apple Silicon",
+      "year": 2020,
+      "cpid": "0x8103",
+      "bdid": "0x22",
+      "board_config": "j274ap",
+      "min_macos": "11.0 Big Sur",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Leftmost Thunderbolt / USB-C port (closest to the Ethernet port on the rear).",
+      "dfu_steps": [
+        "Disconnect the power cord for 10 seconds.",
+        "Connect a data-capable USB-C cable to the leftmost Thunderbolt/USB-C port (nearest Ethernet).",
+        "Press and hold the power button while plugging the power cord back in.",
+        "Continue holding the power button for ~3 seconds after the status light glows amber, then release."
+      ],
+      "is_primary_target": true
+    },
+    {
+      "product_type": "MacBookAir10,1",
+      "name": "MacBook Air (M1, 2020)",
+      "family": "MacBook Air",
+      "chip": "Apple M1 (t8103)",
+      "architecture": "Apple Silicon",
+      "year": 2020,
+      "cpid": "0x8103",
+      "bdid": "0x26",
+      "board_config": "j313ap",
+      "min_macos": "11.0 Big Sur",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to the display hinge (rear/top-left port).",
+      "dfu_steps": [
+        "Shut down the MacBook Air.",
+        "Connect USB-C cable to the left-side port nearest the screen.",
+        "Press Power briefly, then immediately hold Power + Left Control + Left Option + Right Shift for 10 seconds.",
+        "Release the three keys while continuing to hold Power for ~10 seconds until DFU enumerates."
+      ]
+    },
+    {
+      "product_type": "MacBookPro17,1",
+      "name": "MacBook Pro (13-inch, M1, 2020)",
+      "family": "MacBook Pro",
+      "chip": "Apple M1 (t8103)",
+      "architecture": "Apple Silicon",
+      "year": 2020,
+      "cpid": "0x8103",
+      "bdid": "0x24",
+      "board_config": "j293ap",
+      "min_macos": "11.0 Big Sur",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to the display hinge.",
+      "dfu_steps": [
+        "Shut down the MacBook Pro.",
+        "Connect USB-C cable to the left-side port nearest the screen.",
+        "Press Power briefly, then hold Power + Left Control + Left Option + Right Shift for 10 seconds.",
+        "Release the three keys and keep holding Power until DFU appears."
+      ]
+    },
+    {
+      "product_type": "iMac21,1",
+      "name": "iMac (24-inch, M1, 2021)",
+      "family": "iMac",
+      "chip": "Apple M1 (t8103)",
+      "architecture": "Apple Silicon",
+      "year": 2021,
+      "cpid": "0x8103",
+      "bdid": "0x28",
+      "board_config": "j456ap",
+      "min_macos": "11.3 Big Sur",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Rear Thunderbolt port closest to the power cord / stand.",
+      "dfu_steps": [
+        "Unplug power for 10 seconds.",
+        "Connect USB-C cable to the rear Thunderbolt port closest to the power connector.",
+        "Hold the power button while reconnecting power, then release after ~3 seconds."
+      ]
+    },
+    {
+      "product_type": "MacBookPro18,3",
+      "name": "MacBook Pro (14-inch, M1 Pro, 2021)",
+      "family": "MacBook Pro",
+      "chip": "Apple M1 Pro (t6000)",
+      "architecture": "Apple Silicon",
+      "year": 2021,
+      "cpid": "0x6000",
+      "bdid": "0x04",
+      "board_config": "j314sap",
+      "min_macos": "12.0 Monterey",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to the MagSafe 3 port.",
+      "dfu_steps": [
+        "Shut down the MacBook Pro.",
+        "Connect USB-C cable to the left port next to MagSafe 3.",
+        "Press Power briefly, then hold Power + Left Control + Left Option + Right Shift for 10s, then Power only for 10s."
+      ]
+    },
+    {
+      "product_type": "Mac13,1",
+      "name": "Mac Studio (M1 Max, 2022)",
+      "family": "Mac Studio",
+      "chip": "Apple M1 Max (t6001)",
+      "architecture": "Apple Silicon",
+      "year": 2022,
+      "cpid": "0x6001",
+      "bdid": "0x06",
+      "board_config": "j375cap",
+      "min_macos": "12.3 Monterey",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Rear Thunderbolt 4 port closest to the power button (leftmost when facing the back).",
+      "dfu_steps": [
+        "Disconnect power for 10 seconds.",
+        "Connect USB-C cable to the rear Thunderbolt port closest to the power button.",
+        "Hold Power while reconnecting power; hold ~3 seconds until amber light appears."
+      ]
+    },
+    {
+      "product_type": "Mac14,2",
+      "name": "MacBook Air (M2, 2022)",
+      "family": "MacBook Air",
+      "chip": "Apple M2 (t8112)",
+      "architecture": "Apple Silicon",
+      "year": 2022,
+      "cpid": "0x8112",
+      "bdid": "0x28",
+      "board_config": "j413ap",
+      "min_macos": "12.4 Monterey",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to MagSafe 3.",
+      "dfu_steps": [
+        "Shut down the MacBook Air.",
+        "Connect USB-C cable to the port next to MagSafe 3.",
+        "Press Power briefly, hold Power + Left Control + Left Option + Right Shift for 10s, then Power only until DFU appears."
+      ]
+    },
+    {
+      "product_type": "Mac14,3",
+      "name": "Mac mini (M2, 2023)",
+      "family": "Mac mini",
+      "chip": "Apple M2 (t8112)",
+      "architecture": "Apple Silicon",
+      "year": 2023,
+      "cpid": "0x8112",
+      "bdid": "0x2a",
+      "board_config": "j473ap",
+      "min_macos": "13.2 Ventura",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Leftmost Thunderbolt 4 port (nearest Ethernet).",
+      "dfu_steps": [
+        "Disconnect power for 10 seconds.",
+        "Connect USB-C cable to the leftmost Thunderbolt port.",
+        "Hold Power while reconnecting power; hold ~3 seconds until amber status light."
+      ]
+    },
+    {
+      "product_type": "Mac14,12",
+      "name": "Mac mini (M2 Pro, 2023)",
+      "family": "Mac mini",
+      "chip": "Apple M2 Pro (t6020)",
+      "architecture": "Apple Silicon",
+      "year": 2023,
+      "cpid": "0x6020",
+      "bdid": "0x02",
+      "board_config": "j474sap",
+      "min_macos": "13.2 Ventura",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Leftmost Thunderbolt 4 port (nearest Ethernet).",
+      "dfu_steps": [
+        "Disconnect power for 10 seconds.",
+        "Connect USB-C cable to the leftmost Thunderbolt port.",
+        "Hold Power while reconnecting power; hold ~3 seconds until amber status light."
+      ]
+    },
+    {
+      "product_type": "Mac15,3",
+      "name": "MacBook Pro (14-inch, M3, 2023)",
+      "family": "MacBook Pro",
+      "chip": "Apple M3 (t8122)",
+      "architecture": "Apple Silicon",
+      "year": 2023,
+      "cpid": "0x8122",
+      "bdid": "0x14",
+      "board_config": "j504ap",
+      "min_macos": "14.1 Sonoma",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to MagSafe 3.",
+      "dfu_steps": [
+        "Shut down the MacBook Pro.",
+        "Connect USB-C cable to the left port next to MagSafe 3.",
+        "Hold Power + Left Control + Left Option + Right Shift for 10s, then Power only until DFU enumerates."
+      ]
+    },
+    {
+      "product_type": "Mac15,12",
+      "name": "MacBook Air (13-inch, M3, 2024)",
+      "family": "MacBook Air",
+      "chip": "Apple M3 (t8122)",
+      "architecture": "Apple Silicon",
+      "year": 2024,
+      "cpid": "0x8122",
+      "bdid": "0x18",
+      "board_config": "j613ap",
+      "min_macos": "14.3 Sonoma",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to MagSafe 3.",
+      "dfu_steps": [
+        "Shut down the MacBook Air.",
+        "Connect USB-C cable to the port closest to MagSafe 3.",
+        "Hold Power + Left Control + Left Option + Right Shift for 10s, then Power only until DFU appears."
+      ]
+    },
+    {
+      "product_type": "Mac16,10",
+      "name": "Mac mini (M4, 2024)",
+      "family": "Mac mini",
+      "chip": "Apple M4 (t8132)",
+      "architecture": "Apple Silicon",
+      "year": 2024,
+      "cpid": "0x8132",
+      "bdid": "0x20",
+      "board_config": "j773gap",
+      "min_macos": "15.1 Sequoia",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Center rear Thunderbolt 4 port (middle of the 3 rear USB-C ports).",
+      "dfu_steps": [
+        "Disconnect power for 10 seconds.",
+        "Connect USB-C cable to the CENTER rear Thunderbolt port.",
+        "Hold the bottom power button while reconnecting power; hold ~3 seconds until amber status light."
+      ]
+    },
+    {
+      "product_type": "Mac16,1",
+      "name": "MacBook Pro (14-inch, M4, 2024)",
+      "family": "MacBook Pro",
+      "chip": "Apple M4 (t8132)",
+      "architecture": "Apple Silicon",
+      "year": 2024,
+      "cpid": "0x8132",
+      "bdid": "0x14",
+      "board_config": "j604ap",
+      "min_macos": "15.1 Sequoia",
+      "max_macos": "26.x Tahoe",
+      "dfu_port": "Left-side USB-C port closest to MagSafe 3.",
+      "dfu_steps": [
+        "Shut down the MacBook Pro.",
+        "Connect USB-C cable to the left port closest to MagSafe 3.",
+        "Hold Power + Left Control + Left Option + Right Shift for 10s, then Power only until DFU enumerates."
+      ]
+    },
+    {
+      "product_type": "MacBookPro16,1",
+      "name": "MacBook Pro (16-inch, 2019, Intel + T2)",
+      "family": "MacBook Pro",
+      "chip": "Intel Core i7/i9 + Apple T2 (t8012)",
+      "architecture": "Intel x86_64 + T2",
+      "year": 2019,
+      "cpid": "0x8012",
+      "bdid": "0x0e",
+      "board_config": "j152fap",
+      "min_macos": "10.15.1 Catalina",
+      "max_macos": "15.x Sequoia",
+      "dfu_port": "Left-side front-most Thunderbolt 3 port (closest to the trackpad/front edge).",
+      "dfu_steps": [
+        "Note: Ideal Support Host Mac for creating macOS Sequoia USB installers via createinstallmedia and running Finder/Apple Configurator DFU Revive/Restore.",
+        "For T2 DFU on this Mac itself: connect to front-left USB-C port, press Power, then hold Right Shift + Left Option + Left Control + Power for 7s, then Power only for 8s."
+      ],
+      "is_support_host": true
+    }
+  ]
+}

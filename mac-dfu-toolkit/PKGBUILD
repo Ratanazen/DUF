@@ -1,0 +1,27 @@
+# Maintainer: Mac DFU Toolkit Contributors
+pkgname=mac-dfu-toolkit
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Native GTK4 + Libadwaita diagnostic and Apple Silicon recovery guide toolkit for Arch Linux"
+arch=('x86_64')
+url="https://support.apple.com/en-us/108900"
+license=('MIT')
+depends=('gtk4' 'libadwaita' 'usbutils')
+makedepends=('cargo' 'pkgconf')
+
+build() {
+  cd "${startdir}"
+  cargo build --release --locked
+}
+
+check() {
+  cd "${startdir}"
+  cargo test --locked
+}
+
+package() {
+  cd "${startdir}"
+  install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm644 "assets/mac-mini-hero.svg" "${pkgdir}/usr/share/${pkgname}/mac-mini-hero.svg"
+  install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

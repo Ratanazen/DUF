@@ -1,0 +1,636 @@
+{
+  "toolkit_version": "2.0.0",
+  "generated_utc": "2026-11-28T08:17:32+00:00",
+  "system_diagnostics": {
+    "distro_name": "Arch Linux",
+    "distro_id": "arch",
+    "is_arch_linux": true,
+    "kernel": "7.2.15-arch1-1",
+    "architecture": "x86_64",
+    "python_version": "3.14.10",
+    "tools": [
+      {
+        "name": "python3",
+        "installed": true,
+        "path": "/usr/bin/python3",
+        "version": "Python 3.14.10"
+      },
+      {
+        "name": "bash",
+        "installed": true,
+        "path": "/usr/bin/bash",
+        "version": "GNU bash, version 5.3.20(1)-release (x86_64-pc-linux-gnu)"
+      },
+      {
+        "name": "git",
+        "installed": true,
+        "path": "/usr/bin/git",
+        "version": "git version 2.56.1"
+      },
+      {
+        "name": "gcc",
+        "installed": true,
+        "path": "/usr/bin/gcc",
+        "version": "gcc (GCC) 16.2.1 20260810"
+      },
+      {
+        "name": "clang",
+        "installed": true,
+        "path": "/usr/bin/clang",
+        "version": "clang version 23.1.5"
+      },
+      {
+        "name": "cmake",
+        "installed": true,
+        "path": "/usr/bin/cmake",
+        "version": "cmake version 4.5.1"
+      },
+      {
+        "name": "meson",
+        "installed": true,
+        "path": "/usr/bin/meson",
+        "version": "1.12.1"
+      },
+      {
+        "name": "ninja",
+        "installed": true,
+        "path": "/usr/bin/ninja",
+        "version": "1.13.2"
+      },
+      {
+        "name": "pkg-config",
+        "installed": true,
+        "path": "/usr/bin/pkg-config",
+        "version": "3.0.11"
+      },
+      {
+        "name": "lsusb",
+        "installed": true,
+        "path": "/usr/bin/lsusb",
+        "version": "lsusb (usbutils) 020"
+      },
+      {
+        "name": "lsblk",
+        "installed": true,
+        "path": "/usr/bin/lsblk",
+        "version": "lsblk from util-linux 2.42.4"
+      },
+      {
+        "name": "bsdtar",
+        "installed": true,
+        "path": "/usr/bin/bsdtar",
+        "version": "bsdtar 3.8.11 - libarchive 3.8.11 zlib/1.4 liblzma/5.8.4 bz2lib/1.0.8 liblz4/1.11.1 libzstd/1.6.0 libxml2/2.15.4 openssl/4.1.0 libb2/bundled libacl/2.4.0"
+      }
+    ],
+    "internet_reachable": true,
+    "internet_status_detail": "HTTPS reachable (200) at https://support.apple.com/en-us/100100",
+    "disk_path": "/home/reny/DUF mac/arch-macos-toolkit",
+    "disk_total_gb": 380.61,
+    "disk_free_gb": 54.13,
+    "is_root": false,
+    "usb_controllers": [
+      "Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub",
+      "Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub",
+      "Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub",
+      "Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub",
+      "Bus 005 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub"
+    ],
+    "status": "VERIFIED"
+  },
+  "target_identity": {
+    "host_os": "Linux",
+    "method": "Manual User Entry (Cross-Host)",
+    "confidence": "USER-REPORTED (Unverified over USB)",
+    "model_identifier": "Macmini9,1",
+    "macos_version": "15.1",
+    "macos_build": null,
+    "notes": [
+      "Running on Linux (not macOS). Running `sw_vers` or `system_profiler` here is unavailable and only describes a Mac when executed on macOS.",
+      "USB enumeration on Arch Linux CANNOT determine the installed macOS version on a connected Mac.",
+      "On the Mac mini M1, run `sw_vers` and `system_profiler SPHardwareDataType SPSoftwareDataType` (or open Apple menu -> About This Mac)."
+    ],
+    "status": "VERIFIED"
+  },
+  "version_research": {
+    "source_url": "https://support.apple.com/en-us/100100",
+    "retrieved_at_utc": "2026-11-28T08:17:27+00:00",
+    "verification_status": "VERIFIED",
+    "latest_major_release": {
+      "name": "macOS Golden Gate",
+      "version": "27.2.1",
+      "major": 27,
+      "minor": 2,
+      "patch": 1,
+      "is_beta": false
+    },
+    "latest_maintenance_release": {
+      "name": "macOS Tahoe",
+      "version": "26.7.3",
+      "major": 26,
+      "minor": 7,
+      "patch": 3,
+      "is_beta": false
+    },
+    "all_parsed_releases": [
+      {
+        "name": "macOS Golden Gate",
+        "version": "27.2.1",
+        "major": 27,
+        "minor": 2,
+        "patch": 1,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Golden Gate",
+        "version": "27.2",
+        "major": 27,
+        "minor": 2,
+        "patch": 0,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Golden Gate",
+        "version": "27.0.1",
+        "major": 27,
+        "minor": 0,
+        "patch": 1,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Golden Gate",
+        "version": "27",
+        "major": 27,
+        "minor": 0,
+        "patch": 0,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.7.3",
+        "major": 26,
+        "minor": 7,
+        "patch": 3,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.7.2",
+        "major": 26,
+        "minor": 7,
+        "patch": 2,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.7.1",
+        "major": 26,
+        "minor": 7,
+        "patch": 1,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.7",
+        "major": 26,
+        "minor": 7,
+        "patch": 0,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.6.2",
+        "major": 26,
+        "minor": 6,
+        "patch": 2,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.6.1",
+        "major": 26,
+        "minor": 6,
+        "patch": 1,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.6",
+        "major": 26,
+        "minor": 6,
+        "patch": 0,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.5.2",
+        "major": 26,
+        "minor": 5,
+        "patch": 2,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.5.1",
+        "major": 26,
+        "minor": 5,
+        "patch": 1,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.5",
+        "major": 26,
+        "minor": 5,
+        "patch": 0,
+        "is_beta": false
+      },
+      {
+        "name": "macOS Tahoe",
+        "version": "26.4.1",
+        "major": 26,
+        "minor": 4,
+        "patch": 1,
+        "is_beta": false
+      }
+    ],
+    "target_model": "Macmini9,1",
+    "target_listed_compatible": true,
+    "compatibility_note": "Verified Mac mini (2020 / M1 / Macmini9,1) is listed on Apple's official compatibility page (https://support.apple.com/en-us/120282). Latest published major release is macOS Golden Gate 27.2.1 and latest maintenance release is macOS Tahoe 26.7.3. Actual offered build on the target Mac must still be confirmed via macOS Software Update.",
+    "warnings": [
+      "Beta and developer-preview releases are excluded by policy."
+    ],
+    "error": null
+  },
+  "upgrade_readiness": {
+    "target_model": "Macmini9,1",
+    "model_name": "Mac mini (M1, 2020)",
+    "model_compatible": true,
+    "current_macos": "15.1",
+    "target_macos": "macOS Golden Gate 27.2.1",
+    "upgrade_needed": true,
+    "disk_space_note": "Target Mac free disk space is UNKNOWN from Arch Linux. Official macOS upgrade storage requirements vary by source version and target release (typically ~25\u201345 GB free on the Mac's APFS volume); verify directly in macOS System Settings -> General -> Storage.",
+    "backup_status": "NOT CONFIRMED \u2014 Create a Time Machine or external backup before upgrading.",
+    "power_network_requirements": [
+      "Keep Mac mini M1 connected to reliable AC power (use a UPS if available).",
+      "Maintain a stable, unmetered broadband connection (Ethernet preferred) for Apple Software Update / TSS signing."
+    ],
+    "compatibility_concerns": [
+      "Verify third-party audio/video drivers, kernel/system extensions, and critical apps support the target macOS release.",
+      "Apple Silicon Macs require Rosetta 2 for x86_64 applications; re-check after major upgrades.",
+      "Do not install beta or developer-preview builds on production machines."
+    ],
+    "installer_status": "No validated local installer selected (standard Software Update on the Mac does not require a manual file).",
+    "required_steps": [
+      "1. Back up all data on the Mac mini M1 (Time Machine or external drive).",
+      "2. Confirm current macOS version via `sw_vers` on the Mac.",
+      "3. Open System Settings -> General -> Software Update on the Mac mini M1.",
+      "4. Download and install the officially offered macOS update; expect multiple automatic restarts.",
+      "5. If offline installation is needed, create a bootable USB installer on a compatible Mac using `createinstallmedia`."
+    ],
+    "status": "VERIFIED",
+    "warnings": []
+  },
+  "installer_inspection": null,
+  "dependencies": {
+    "libraries": [
+      {
+        "name": "libusb",
+        "kind": "library",
+        "installed": true,
+        "version": "1.0.30",
+        "location": "libusb-1.0"
+      },
+      {
+        "name": "libplist",
+        "kind": "library",
+        "installed": true,
+        "version": "2.8.1",
+        "location": "libplist-2.0"
+      },
+      {
+        "name": "libimobiledevice-glue",
+        "kind": "library",
+        "installed": true,
+        "version": "1.3.3",
+        "location": "libimobiledevice-glue-1.0"
+      },
+      {
+        "name": "libtatsu",
+        "kind": "library",
+        "installed": true,
+        "version": "1.1.1",
+        "location": "libtatsu-1.0"
+      },
+      {
+        "name": "libusbmuxd",
+        "kind": "library",
+        "installed": true,
+        "version": "2.1.1",
+        "location": "libusbmuxd-2.0"
+      },
+      {
+        "name": "libimobiledevice",
+        "kind": "library",
+        "installed": true,
+        "version": "1.4.0",
+        "location": "libimobiledevice-1.0"
+      },
+      {
+        "name": "libirecovery",
+        "kind": "library",
+        "installed": true,
+        "version": "1.4.0-git-4b50afb",
+        "location": "libirecovery-1.0"
+      }
+    ],
+    "binaries": [
+      {
+        "name": "plistutil",
+        "kind": "binary",
+        "installed": true,
+        "version": "plistutil 2.8.1",
+        "location": "/usr/local/bin/plistutil"
+      },
+      {
+        "name": "irecovery",
+        "kind": "binary",
+        "installed": true,
+        "version": "irecovery 1.4.0-git-4b50afb (readline)",
+        "location": "/usr/local/bin/irecovery"
+      },
+      {
+        "name": "idevicerestore",
+        "kind": "binary",
+        "installed": true,
+        "version": "idevicerestore 1.0.0-git-5815eed (libirecovery 1.4.0-git-4b50afb, libtatsu 1.1.1)",
+        "location": "/usr/local/bin/idevicerestore"
+      }
+    ],
+    "arch_packages": [
+      {
+        "name": "base-devel",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "git",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "python",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "cmake",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "meson",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "ninja",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "pkgconf",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "libusb",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "openssl",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "curl",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "libzip",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "readline",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "usbutils",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "unzip",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      },
+      {
+        "name": "libarchive",
+        "kind": "arch_package",
+        "installed": true,
+        "version": "installed",
+        "location": null
+      }
+    ],
+    "all_required_present": true,
+    "upstream_repos": {
+      "libplist": "https://github.com/libimobiledevice/libplist.git",
+      "libimobiledevice-glue": "https://github.com/libimobiledevice/libimobiledevice-glue.git",
+      "libtatsu": "https://github.com/libimobiledevice/libtatsu.git",
+      "libusbmuxd": "https://github.com/libimobiledevice/libusbmuxd.git",
+      "libimobiledevice": "https://github.com/libimobiledevice/libimobiledevice.git",
+      "libirecovery": "https://github.com/libimobiledevice/libirecovery.git",
+      "idevicerestore": "https://github.com/libimobiledevice/idevicerestore.git"
+    },
+    "status": "VERIFIED",
+    "dry_run_plan": [
+      "All required Arch Linux packages are already installed.",
+      "[NON-ROOT ISOLATED BUILD] Clone verified repos from https://github.com/libimobiledevice into builds/src/ and install into /home/reny/DUF mac/arch-macos-toolkit/builds/prefix without sudo."
+    ]
+  },
+  "usb_scan": {
+    "devices": [
+      {
+        "bus": "001",
+        "device": "001",
+        "vendor_id": "1d6b",
+        "product_id": "0002",
+        "description": "Linux Foundation 2.0 root hub",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "001",
+        "device": "002",
+        "vendor_id": "05e3",
+        "product_id": "0610",
+        "description": "Genesys Logic, Inc. Hub",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "001",
+        "device": "003",
+        "vendor_id": "1c7a",
+        "product_id": "0586",
+        "description": "LighTuning Technology Inc. ETU905A88-E",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "001",
+        "device": "004",
+        "vendor_id": "13d3",
+        "product_id": "3579",
+        "description": "IMC Networks Wireless_Device",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "002",
+        "device": "001",
+        "vendor_id": "1d6b",
+        "product_id": "0003",
+        "description": "Linux Foundation 3.0 root hub",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "003",
+        "device": "001",
+        "vendor_id": "1d6b",
+        "product_id": "0002",
+        "description": "Linux Foundation 2.0 root hub",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "004",
+        "device": "001",
+        "vendor_id": "1d6b",
+        "product_id": "0003",
+        "description": "Linux Foundation 3.0 root hub",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "005",
+        "device": "001",
+        "vendor_id": "1d6b",
+        "product_id": "0002",
+        "description": "Linux Foundation 2.0 root hub",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      },
+      {
+        "bus": "005",
+        "device": "002",
+        "vendor_id": "13d3",
+        "product_id": "54a1",
+        "description": "IMC Networks USB2.0 HD UVC WebCam",
+        "is_apple": false,
+        "candidate_mode": "NON_APPLE"
+      }
+    ],
+    "apple_candidates": [],
+    "topology": "/:  Bus 001.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 480M\n    |__ Port 002: Dev 002, If 0, Class=Hub, Driver=hub/4p, 480M\n        |__ Port 003: Dev 003, If 0, Class=Vendor Specific Class, Driver=[none], 480M\n        |__ Port 004: Dev 004, If 0, Class=Wireless, Driver=btusb, 480M\n        |__ Port 004: Dev 004, If 1, Class=Wireless, Driver=btusb, 480M\n        |__ Port 004: Dev 004, If 2, Class=Wireless, Driver=[none], 480M\n/:  Bus 002.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 10000M\n/:  Bus 003.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/3p, 480M\n/:  Bus 004.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/2p, 10000M\n/:  Bus 005.Port 001: Dev 001, Class=root_hub, Driver=xhci_hcd/1p, 480M\n    |__ Port 001: Dev 002, If 0, Class=Video, Driver=uvcvideo, 480M\n    |__ Port 001: Dev 002, If 1, Class=Video, Driver=uvcvideo, 480M\n    |__ Port 001: Dev 002, If 2, Class=Application Specific Interface, Driver=[none], 480M",
+    "status": "VERIFIED",
+    "warnings": [
+      "No Apple USB devices (Vendor ID 05ac) detected. If expecting a Mac mini M1 in DFU mode, use a data-capable USB-C cable in the leftmost Thunderbolt/USB-C port (closest to Ethernet)."
+    ],
+    "error": null
+  },
+  "dfu_diagnostics": {
+    "target_model": "Macmini9,1",
+    "usb_dfu_detected": false,
+    "usb_recovery_detected": false,
+    "detected_product": null,
+    "detected_cpid": null,
+    "detected_bdid": null,
+    "detected_mode": null,
+    "detected_ecid_redacted": null,
+    "exact_target_match": false,
+    "libirecovery_supports_target": true,
+    "libirecovery_path": "/usr/local/lib/libirecovery-1.0.so",
+    "restore_capability_status": "EXPERIMENTAL",
+    "dfu_entry_steps": [
+      "Unplug the Mac mini M1 (2020) power cord and wait 10 seconds.",
+      "Connect a verified data-capable USB-C cable to the LEFTMOST Thunderbolt/USB-C port (closest to the Ethernet port on the rear).",
+      "Press and hold the power button while plugging the power cord back in.",
+      "Continue holding the power button for ~3 seconds after the status light glows amber, then release.",
+      "Verify enumeration on Linux with `lsusb | grep -i 05ac:1227`."
+    ],
+    "recommendations": [
+      "Device detection over USB does NOT guarantee end-to-end macOS DFU restore works for every macOS build on Linux.",
+      "For highest reliability\u2014and to attempt non-destructive DFU Revive before erasing data\u2014use Apple Configurator 2 or Finder (macOS Sonoma 14+) on a compatible Mac host (e.g. MacBook Pro 2019 Intel)."
+    ],
+    "warnings": [
+      "No DFU device currently connected."
+    ],
+    "error": {
+      "code": "ERR_DFU_001",
+      "cause": "No Apple DFU Mode device (05ac:1227) detected on USB.",
+      "diagnostic_cmd": "lsusb | grep -i 05ac",
+      "recovery": "Connect Mac mini M1 via the leftmost USB-C port with a data-capable cable and follow the DFU entry sequence.",
+      "status": "BLOCKED"
+    }
+  },
+  "activation_lock": {
+    "warning": "WARNING: macOS upgrades and DFU firmware restores do NOT guarantee removal of server-side Find My Activation Lock or Remote Management (MDM).",
+    "status": "VERIFIED",
+    "bypass_supported": false,
+    "usb_detection_limitation": "Server-side Find My Activation Lock status CANNOT be determined from a USB Vendor/Product ID (05ac:1227) on Linux.",
+    "distinctions": {
+      "Activation Lock (Find My)": "Server-side Apple lock tied to the owner's Apple Account and hardware Secure Enclave. Persists across macOS reinstalls and DFU restores.",
+      "Login Password / FileVault": "Local macOS user account credentials and volume encryption key. Can be reset via Recovery Key, Apple Account, or full erase if Activation Lock is not active.",
+      "Recovery Assistant": "Apple Silicon recoveryOS utility that handles password reset, Startup Security, and Erase Mac. Seeing Recovery Assistant alone does not automatically mean Activation Lock is active unless it explicitly asks for the previous owner's Apple Account.",
+      "Remote Management (MDM / ADE)": "Organization-enrolled Automated Device Enrollment profile tied to Apple Business/School Manager. Requires the organization's IT administrator to release the serial number."
+    },
+    "legitimate_recovery": [
+      "Previous owner removes the device from Find My (icloud.com/find).",
+      "Previous owner signs in with their Apple Account on the Mac.",
+      "Apple Support reviews original proof of purchase."
+    ]
+  }
+}

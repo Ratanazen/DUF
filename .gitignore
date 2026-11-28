@@ -1,0 +1,26 @@
+# Build artifacts & binaries
+target/
+dist/
+builds/src/
+builds/prefix/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime logs, reports, and large firmware downloads
+*.log
+*.ipsw
+*.part
+*.pkg
+*.dmg
+downloads/*.ipsw
+downloads/*.part
+downloads/ipsw_metadata/
+
+# OS / Editor files
+.DS_Store
+*.swp
+.idea/
+.vscode/

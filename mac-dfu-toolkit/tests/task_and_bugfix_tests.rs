@@ -1,0 +1,82 @@
+//! Regression tests for v2.0.0 bug fixes and Live Task Manager.
+
+use mac_dfu_toolkit::errors::AppError;
+use mac_dfu_toolkit::models::ipsw::{CatalogSigningStatus, IpswEntry};
+use mac_dfu_toolkit::services::download::download_ipsw_with_cancel;
+use mac_dfu_toolkit::services::tasks::{TaskManager, TaskState};
+use mac_dfu_toolkit::services::validation::validate_local_file;
+use std::fs::File;
+use std::io::Write;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+use tempfile::TempDir;
+use zip::write::SimpleFileOptions;
+use zip::ZipWriter;
+
+#[test]
+fn test_bugfix_ipsw_part_file_enforces_zip_and_build_manifest_check() {
+    let tmp = TempDir::new().unwrap();
+
+    // Bug #1 regression: a corrupt `.ipsw.part` file MUST be rejected as invalid IPSW ZIP
+    let bad_part = tmp.path().join("UniversalMac_15.8.3_Restore.ipsw.part");
+    std::fs::write(&bad_part, b"NOT A REAL ZIP").unwrap();
+    let err = validate_local_file(&bad_part, None, None).unwrap_err();
+    assert!(matches!(err, AppError::ValidationFailed { .. }));
+
+    // A valid `.ipsw.part` with BuildManifest.plist MUST pass validation before rename
+    let good_part = tmp.path().join("UniversalMac_good.ipsw.part");
+    {
+        let f = File::create(&good_part).unwrap();
+        let mut z = ZipWriter::new(f);
+        z.start_file("BuildManifest.plist", SimpleFileOptions::default())
+            .unwrap();
+        z.write_all(b"<plist><dict/></plist>").unwrap();
+        z.finish().unwrap();
+    }
+    let rep = validate_local_file(&good_part, None, None).unwrap();
+    assert!(rep.archive_integrity_ok);
+    assert!(rep.has_build_manifest);
+}
+
+#[tokio::test]
+async fn test_bugfix_download_rejects_path_traversal_filename() {
+    let tmp = TempDir::new().unwrap();
+    let entry = IpswEntry {
+        model_identifier: "Macmini9,1".into(),
+        version: "27.2.1".into(),
+        build_id: "26B131".into(),
+        release_date: "2026-11-09".into(),
+        filesize_bytes: 1024,
+        signing_status: CatalogSigningStatus::SignedCatalogReported,
+        download_url: "https://updates.cdn-apple.com/test/evil.ipsw".into(),
+        is_apple_cdn: true,
+        sha256: None,
+        filename: "../../etc/evil.ipsw".into(),
+    };
+    let cancel = Arc::new(AtomicBool::new(false));
+    let res = download_ipsw_with_cancel(&entry, tmp.path(), true, 5, cancel, |_, _| {}).await;
+    assert!(matches!(res, Err(AppError::SafetyBlocked(_))));
+}
+
+#[test]
+fn test_task_manager_lifecycle_and_cancellation() {
+    let tm = TaskManager::new();
+    let (id1, _c1) = tm.start_task("Diagnostics", "Full Check", "Running...");
+    let (id2, c2) = tm.start_task("Download", "IPSW 27.2.1", "Downloading...");
+
+    assert_eq!(tm.list(Some(TaskState::Running)).len(), 2);
+
+    tm.finish_task(id1, TaskState::Completed, "All checks passed");
+    assert_eq!(tm.list(Some(TaskState::Completed)).len(), 1);
+    assert!(tm.list(Some(TaskState::Completed))[0]
+        .duration_ms()
+        .is_some());
+
+    assert!(tm.cancel_task(id2));
+    assert!(c2.load(Ordering::Relaxed));
+    assert_eq!(tm.list(Some(TaskState::Cancelled)).len(), 1);
+    assert_eq!(tm.list(Some(TaskState::Running)).len(), 0);
+
+    tm.clear_finished();
+    assert_eq!(tm.list(None).len(), 0);
+}
