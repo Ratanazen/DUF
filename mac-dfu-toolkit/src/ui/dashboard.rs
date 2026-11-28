@@ -18,7 +18,7 @@ use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::path::PathBuf;
 
-fn resolve_asset_path(rel_path: &str) -> Option<PathBuf> {
+pub fn resolve_asset_path(rel_path: &str) -> Option<PathBuf> {
     let fname = PathBuf::from(rel_path)
         .file_name()
         .map(|f| f.to_os_string())?;

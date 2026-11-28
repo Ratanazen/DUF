@@ -1,5 +1,6 @@
 //! Main Libadwaita ApplicationWindow combining the 10-view NavigationSplitView.
 
+use crate::ui::configurator::build_configurator_view;
 use crate::ui::dashboard::build_dashboard;
 use crate::ui::dfu::build_dfu_view;
 use crate::ui::diagnostics::build_diagnostics_view;
@@ -40,12 +41,24 @@ fn build_about_view() -> ScrolledWindow {
     ver.add_css_class("dim-label");
 
     let info_group = adw::PreferencesGroup::builder()
-        .title("Purpose &amp; Safety Boundaries")
+        .title("All About App — Architecture, Modules &amp; Safety")
         .build();
     for (k, v) in [
         (
-            "Diagnostic Scope",
-            "Read-only host inspection, USB/DFU candidate detection, IPSW catalog browsing, local file validation, and Apple official recovery guidance.",
+            "Application Edition",
+            "Apple Silicon DFU Studio — Configurator Edition (GTK4 + Libadwaita, Rust 2021, Arch Linux x86_64).",
+        ),
+        (
+            "Core Modules Included",
+            "Apple Configurator Multi-Device Canvas · Overview Hero Inspector · Device & Dependency Diagnostics · USB/DFU Monitor · Async IPSW Manager (api.ipsw.me) · USB Installer & PKG Inspector · Download Validation (SHA-256 + BuildManifest) · 12-Stage Restore Guide · Live Task Manager · Activity Logs · Sanitized Reports · XDG Settings.",
+        ),
+        (
+            "Supported Apple Devices (Read-Only)",
+            "Mac mini M1 (Macmini9,1 — 05ac:1901 / 1227 / 1281), Apple Silicon & Intel MacBooks, iMac, Mac Studio, iPhone, and iPad.",
+        ),
+        (
+            "Verified vs. Experimental",
+            "VERIFIED: Read-only USB/sysfs/DFU inspection, fast IPSW BuildManifest & SHA-256 validation, official Apple Finder workflow. EXPERIMENTAL: Linux idevicerestore flashing (never launched automatically).",
         ),
         (
             "Activation Lock Policy",
@@ -84,6 +97,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
         StackTransitionType::Crossfade
     });
 
+    stack.add_named(&build_configurator_view(ctx.clone()), Some("configurator"));
     stack.add_named(&build_dashboard(ctx.clone()), Some("overview"));
     stack.add_named(&build_diagnostics_view(ctx.clone()), Some("diagnostics"));
     stack.add_named(
@@ -99,7 +113,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
     stack.add_named(&build_reports_view(ctx.clone()), Some("reports"));
     stack.add_named(&build_settings_view(ctx.clone()), Some("settings"));
     stack.add_named(&build_about_view(), Some("about"));
-    stack.set_visible_child_name("overview");
+    stack.set_visible_child_name("configurator");
 
     let stack_for_nav = stack.clone();
     let poll_for_nav = polling_active.clone();

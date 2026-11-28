@@ -4,8 +4,8 @@ use mac_dfu_toolkit::commands::safe_process::run_safe_command;
 use mac_dfu_toolkit::errors::AppError;
 use mac_dfu_toolkit::models::device::UsbConnectionState;
 use mac_dfu_toolkit::services::apple_device::{
-    classify_product_family, inspect_apple_sysfs_in, parse_ideviceinfo_output,
-    parse_irecovery_device, AppleDeviceFamily,
+    classify_product_family, inspect_apple_sysfs_in, list_all_apple_sysfs_in,
+    parse_ideviceinfo_output, parse_irecovery_device, AppleDeviceFamily,
 };
 use mac_dfu_toolkit::services::usb::{parse_lsusb_output, scan_sysfs_usb};
 use mac_dfu_toolkit::services::usb_installer::{
@@ -161,4 +161,18 @@ fn test_sysfs_detects_real_mac_mini_05ac_1901_usb_mode() {
     assert!(dev.product_type.contains("Macmini9,1"));
     assert!(dev.connection_mode.contains("05ac:1901"));
     assert!(dev.mode_guidance.contains("DFU Mode"));
+
+    // Multi-device canvas test: add an iPhone alongside the Mac mini
+    let phone_dir = tmp.path().join("3-2");
+    fs::create_dir(&phone_dir).unwrap();
+    fs::write(phone_dir.join("idVendor"), "05ac\n").unwrap();
+    fs::write(phone_dir.join("idProduct"), "12a8\n").unwrap();
+    fs::write(phone_dir.join("manufacturer"), "Apple Inc.\n").unwrap();
+    fs::write(phone_dir.join("product"), "iPhone\n").unwrap();
+
+    let all = list_all_apple_sysfs_in(tmp.path());
+    assert_eq!(all.len(), 2);
+    // Mac mini 05ac:1901 prioritized ahead of generic iPhone 12a8
+    assert_eq!(all[0].family, AppleDeviceFamily::MacMini);
+    assert_eq!(all[1].family, AppleDeviceFamily::IPhoneOrIPad);
 }

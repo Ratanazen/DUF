@@ -120,6 +120,22 @@ button.hero-start-btn:hover {
     border-radius: 12px;
     padding: 14px 16px;
 }
+
+.configurator-tile {
+    border-radius: 14px;
+    padding: 14px 12px;
+    border: 1px solid alpha(currentColor, 0.14);
+    background-color: alpha(currentColor, 0.04);
+}
+
+.configurator-badge {
+    background-color: #0a84ff;
+    color: #ffffff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+}
 "#;
 
 pub fn install_app_css() {

@@ -1,6 +1,6 @@
 [package]
 name = "mac-dfu-toolkit"
-version = "2.0.0"
+version = "2.1.0"
 edition = "2021"
 description = "Apple Silicon DFU Studio — Native GTK4 + Libadwaita Linux desktop diagnostic, task manager, and Apple recovery guide for Arch Linux"
 license = "MIT"

@@ -122,11 +122,13 @@ fn describe_apple_pid(pid: &str) -> (&'static str, &'static str) {
     }
 }
 
-/// Inspect live Apple USB descriptors directly from Linux sysfs (`/sys/bus/usb/devices`).
-/// Read-only and works without root privileges.
-pub fn inspect_apple_sysfs_in(sysfs_root: &Path) -> Option<ConnectedAppleDevice> {
-    let entries = fs::read_dir(sysfs_root).ok()?;
-    let mut best: Option<ConnectedAppleDevice> = None;
+/// Inspect ALL connected Apple USB devices directly from Linux sysfs (`/sys/bus/usb/devices`).
+/// Allows the Apple Configurator-style canvas to show multiple Apple devices simultaneously.
+pub fn list_all_apple_sysfs_in(sysfs_root: &Path) -> Vec<ConnectedAppleDevice> {
+    let Ok(entries) = fs::read_dir(sysfs_root) else {
+        return Vec::new();
+    };
+    let mut devices = Vec::new();
 
     for entry in entries.flatten() {
         let p = entry.path();
@@ -166,7 +168,6 @@ pub fn inspect_apple_sysfs_in(sysfs_root: &Path) -> Option<ConnectedAppleDevice>
         let family = classify_product_family(&product);
         let (mode_label, guidance) = describe_apple_pid(&pid);
 
-        // Identify candidate Mac model from product + bcdDevice (e.g., Mac mini + bcdDevice 0901 -> Macmini9,1)
         let product_type = if product.to_lowercase().contains("mac mini")
             && bcd_device.as_deref() == Some("0901")
         {
@@ -182,7 +183,7 @@ pub fn inspect_apple_sysfs_in(sysfs_root: &Path) -> Option<ConnectedAppleDevice>
             .map(mask_identifier)
             .unwrap_or_else(|| "Unavailable".into());
 
-        let candidate = ConnectedAppleDevice {
+        devices.push(ConnectedAppleDevice {
             connected: true,
             family,
             display_name: format!("{manufacturer} {product}"),
@@ -200,18 +201,47 @@ pub fn inspect_apple_sysfs_in(sysfs_root: &Path) -> Option<ConnectedAppleDevice>
             usb_summary: format!("Bus {bus} Dev {dev} ({speed})"),
             mode_guidance: guidance.to_string(),
             source: format!("sysfs ({})", p.display()),
-        };
-
-        // Prefer DFU/Recovery/Mac-1901 devices over generic Apple peripherals (like keyboards)
-        if pid == "1227" || pid == "1281" || pid == "1901" {
-            return Some(candidate);
-        }
-        if best.is_none() {
-            best = Some(candidate);
-        }
+        });
     }
 
-    best
+    // Prioritize DFU (1227), Recovery (1281), and Mac (1901) first
+    devices.sort_by_key(|d| {
+        if d.hardware_ids.contains("05ac:1227") {
+            0
+        } else if d.hardware_ids.contains("05ac:1281") {
+            1
+        } else if d.hardware_ids.contains("05ac:1901") {
+            2
+        } else {
+            3
+        }
+    });
+    devices
+}
+
+/// Inspect live Apple USB descriptors directly from Linux sysfs (`/sys/bus/usb/devices`).
+/// Read-only and works without root privileges.
+pub fn inspect_apple_sysfs_in(sysfs_root: &Path) -> Option<ConnectedAppleDevice> {
+    list_all_apple_sysfs_in(sysfs_root).into_iter().next()
+}
+
+/// List all connected Apple devices for the Apple Configurator-style multi-device canvas.
+pub fn list_connected_apple_devices(candidate_dfu_ids: &[String]) -> Vec<ConnectedAppleDevice> {
+    let mut list = list_all_apple_sysfs_in(Path::new("/sys/bus/usb/devices"));
+    // Enrich if `irecovery -q` returns exact DFU details
+    if let Ok(out) = run_safe_command("irecovery", &["-q"], 3) {
+        if let Some(dfu_dev) = parse_irecovery_device(&out.stdout) {
+            list.retain(|d| !d.hardware_ids.contains("05ac:1227"));
+            list.insert(0, dfu_dev);
+        }
+    }
+    if list.is_empty() {
+        let single = inspect_connected_apple_device(candidate_dfu_ids);
+        if single.connected {
+            list.push(single);
+        }
+    }
+    list
 }
 
 pub fn parse_ideviceinfo_output(raw: &str) -> Option<ConnectedAppleDevice> {

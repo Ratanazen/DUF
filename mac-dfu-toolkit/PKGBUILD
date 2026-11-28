@@ -1,6 +1,6 @@
 # Maintainer: Mac DFU Toolkit Contributors
 pkgname=mac-dfu-toolkit
-pkgver=2.0.0
+pkgver=2.1.0
 pkgrel=1
 pkgdesc="Native GTK4 + Libadwaita diagnostic and Apple Silicon recovery guide toolkit for Arch Linux"
 arch=('x86_64')

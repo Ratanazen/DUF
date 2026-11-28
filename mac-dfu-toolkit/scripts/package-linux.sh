@@ -8,7 +8,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="${ROOT}/dist"
-VERSION="2.0.0"
+VERSION="2.1.0"
 PKG_NAME="apple-silicon-dfu-studio-${VERSION}-linux-x86_64"
 
 DRY_RUN="false"

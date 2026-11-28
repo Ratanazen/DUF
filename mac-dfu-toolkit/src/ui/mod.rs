@@ -1,3 +1,4 @@
+pub mod configurator;
 pub mod dashboard;
 pub mod dfu;
 pub mod diagnostics;
