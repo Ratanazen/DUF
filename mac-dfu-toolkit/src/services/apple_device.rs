@@ -7,8 +7,157 @@ use crate::commands::safe_process::run_safe_command;
 use crate::models::device::UsbConnectionState;
 use crate::services::usb::enumerate_usb_devices;
 use serde::{Deserialize, Serialize};
-use std::fs;
+use std::fs::{self, OpenOptions};
 use std::path::Path;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LiveDfuWatchStatus {
+    pub usb_connected: bool,
+    pub is_dfu_mode: bool,
+    pub is_recovery_mode: bool,
+    pub is_booted_mac_usb: bool,
+    pub usb_node_path: Option<String>,
+    pub usb_open_rw: bool,
+    pub usb_permission_note: String,
+    pub badge_css: String,
+    pub headline: String,
+    pub detail: String,
+}
+
+fn check_usb_node_rw(bus: &str, dev: &str) -> (Option<String>, bool, String) {
+    let Ok(b) = bus.parse::<u32>() else {
+        return (None, false, "USB device node path unknown".into());
+    };
+    let Ok(d) = dev.parse::<u32>() else {
+        return (None, false, "USB device node path unknown".into());
+    };
+    let node = format!("/dev/bus/usb/{b:03}/{d:03}");
+    if !Path::new(&node).exists() {
+        return (Some(node), false, "USB device node not present".into());
+    }
+    match OpenOptions::new().read(true).write(true).open(&node) {
+        Ok(_) => (
+            Some(node),
+            true,
+            "USB Open: YES (Read/Write access OK for current user)".into(),
+        ),
+        Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => (
+            Some(node),
+            false,
+            "USB Open: READ-ONLY (Permission denied for R/W — owned by usbmux/root; add udev rule or use sudo for DFU CLI)".into(),
+        ),
+        Err(e) => (
+            Some(node),
+            false,
+            format!("USB Open: NO ({e})"),
+        ),
+    }
+}
+
+/// Easy live check answering: (1) Is Mac USB connected? (2) Is USB open R/W? (3) Is it in DFU Mode or NOT?
+pub fn check_live_dfu_status(candidate_dfu_ids: &[String]) -> LiveDfuWatchStatus {
+    let dev = inspect_connected_apple_device(candidate_dfu_ids);
+    if !dev.connected {
+        return LiveDfuWatchStatus {
+            usb_connected: false,
+            is_dfu_mode: false,
+            is_recovery_mode: false,
+            is_booted_mac_usb: false,
+            usb_node_path: None,
+            usb_open_rw: false,
+            usb_permission_note: "USB Open: NO (No Apple USB device connected)".into(),
+            badge_css: "dfu-banner-off".into(),
+            headline: "NO MAC USB CONNECTED  |  DFU MODE: NO  (មិនទាន់ភ្ជាប់ Mac តាម USB ទេ)".into(),
+            detail: "Plug a data-capable USB-C cable into the leftmost Thunderbolt port (closest to Ethernet) on Mac mini M1.".into(),
+        };
+    }
+
+    // Parse bus & dev numbers from `Bus 003 Dev 007 ...`
+    let mut parts = dev.usb_summary.split_whitespace();
+    let bus = parts.nth(1).unwrap_or("");
+    let devnum = parts.nth(1).unwrap_or("");
+    let (node_path, open_rw, perm_note) = check_usb_node_rw(bus, devnum);
+
+    let is_dfu =
+        dev.hardware_ids.contains("05ac:1227") || dev.connection_mode.eq_ignore_ascii_case("DFU");
+    let is_rec = dev.hardware_ids.contains("05ac:1281");
+    let is_1901 = dev.hardware_ids.contains("05ac:1901");
+
+    if is_dfu {
+        LiveDfuWatchStatus {
+            usb_connected: true,
+            is_dfu_mode: true,
+            is_recovery_mode: false,
+            is_booted_mac_usb: false,
+            usb_node_path: node_path,
+            usb_open_rw: open_rw,
+            usb_permission_note: perm_note.clone(),
+            badge_css: "dfu-banner-ok".into(),
+            headline: format!(
+                "DFU MODE: YES (05ac:1227)  |  USB CONNECTED: YES  —  {} (ចូល DFU Mode រួចហើយ!)",
+                dev.display_name
+            ),
+            detail: format!("{} · {} · {}", dev.product_type, dev.usb_summary, perm_note),
+        }
+    } else if is_rec {
+        LiveDfuWatchStatus {
+            usb_connected: true,
+            is_dfu_mode: false,
+            is_recovery_mode: true,
+            is_booted_mac_usb: false,
+            usb_node_path: node_path,
+            usb_open_rw: open_rw,
+            usb_permission_note: perm_note.clone(),
+            badge_css: "dfu-banner-warn".into(),
+            headline: format!(
+                "DFU MODE: NO (Recovery 05ac:1281)  |  USB CONNECTED: YES  —  {}",
+                dev.display_name
+            ),
+            detail: format!(
+                "In Recovery Mode, NOT DFU. {} · {}",
+                dev.usb_summary, perm_note
+            ),
+        }
+    } else if is_1901 {
+        LiveDfuWatchStatus {
+            usb_connected: true,
+            is_dfu_mode: false,
+            is_recovery_mode: false,
+            is_booted_mac_usb: true,
+            usb_node_path: node_path,
+            usb_open_rw: open_rw,
+            usb_permission_note: perm_note.clone(),
+            badge_css: "dfu-banner-warn".into(),
+            headline: format!(
+                "DFU MODE: NO (Booted Mac 05ac:1901)  |  USB CONNECTED: YES  —  {} (ភ្ជាប់ USB ហើយ តែមិនទាន់ចូល DFU ទេ)",
+                dev.display_name
+            ),
+            detail: format!(
+                "{} · {} · {} | To enter DFU: unplug power 10s -> hold Power while plugging in -> hold ~3s until amber light.",
+                dev.product_type, dev.usb_summary, perm_note
+            ),
+        }
+    } else {
+        LiveDfuWatchStatus {
+            usb_connected: true,
+            is_dfu_mode: false,
+            is_recovery_mode: false,
+            is_booted_mac_usb: false,
+            usb_node_path: node_path,
+            usb_open_rw: open_rw,
+            usb_permission_note: perm_note.clone(),
+            badge_css: "dfu-banner-warn".into(),
+            headline: format!(
+                "DFU MODE: NO  |  USB CONNECTED: YES  —  {}",
+                dev.display_name
+            ),
+            detail: format!(
+                "{} · {} · {}",
+                dev.connection_mode, dev.usb_summary, perm_note
+            ),
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AppleDeviceFamily {

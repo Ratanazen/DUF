@@ -2,7 +2,9 @@
 
 use mac_dfu_toolkit::app::run_application;
 use mac_dfu_toolkit::config::AppConfig;
-use mac_dfu_toolkit::services::apple_device::inspect_connected_apple_device;
+use mac_dfu_toolkit::services::apple_device::{
+    check_live_dfu_status, inspect_connected_apple_device,
+};
 use std::fs;
 use tracing_subscriber::EnvFilter;
 
@@ -44,16 +46,20 @@ fn main() -> gtk4::glib::ExitCode {
     if std::env::args().any(|a| a == "--probe-usb") {
         let cfg = AppConfig::load_default();
         let dev = inspect_connected_apple_device(&cfg.candidate_dfu_usb_ids);
-        println!("Connected    : {}", dev.connected);
-        println!("Family       : {:?}", dev.family);
-        println!("Device Name  : {}", dev.display_name);
-        println!("Product Type : {}", dev.product_type);
-        println!("Mode         : {}", dev.connection_mode);
-        println!("OS Version   : {}", dev.os_version);
-        println!("Hardware IDs : {}", dev.hardware_ids);
-        println!("USB Summary  : {}", dev.usb_summary);
-        println!("Guidance     : {}", dev.mode_guidance);
-        println!("Source       : {}", dev.source);
+        let live = check_live_dfu_status(&cfg.candidate_dfu_usb_ids);
+        println!("Status Banner : {}", live.headline);
+        println!("USB Connected : {}", live.usb_connected);
+        println!("DFU Mode      : {}", live.is_dfu_mode);
+        println!(
+            "USB Open R/W  : {} ({})",
+            live.usb_open_rw, live.usb_permission_note
+        );
+        println!("Device Name   : {}", dev.display_name);
+        println!("Product Type  : {}", dev.product_type);
+        println!("Mode          : {}", dev.connection_mode);
+        println!("Hardware IDs  : {}", dev.hardware_ids);
+        println!("USB Summary   : {}", dev.usb_summary);
+        println!("Guidance      : {}", dev.mode_guidance);
         return gtk4::glib::ExitCode::SUCCESS;
     }
 

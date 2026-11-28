@@ -89,6 +89,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
     apply_theme(ctx.config.borrow().theme);
 
     let polling_active = Rc::new(Cell::new(false));
+    let configurator_watch = Rc::new(Cell::new(false));
 
     let stack = Stack::new();
     stack.set_transition_type(if ctx.config.borrow().reduced_motion {
@@ -97,7 +98,10 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
         StackTransitionType::Crossfade
     });
 
-    stack.add_named(&build_configurator_view(ctx.clone()), Some("configurator"));
+    stack.add_named(
+        &build_configurator_view(ctx.clone(), configurator_watch.clone()),
+        Some("configurator"),
+    );
     stack.add_named(&build_dashboard(ctx.clone()), Some("overview"));
     stack.add_named(&build_diagnostics_view(ctx.clone()), Some("diagnostics"));
     stack.add_named(
@@ -165,10 +169,12 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
         .build();
 
     let poll_on_close = polling_active.clone();
+    let watch_on_close = configurator_watch.clone();
     let tasks_on_close = ctx.tasks.clone();
     let logger_on_close = ctx.logger.clone();
     window.connect_close_request(move |_| {
         poll_on_close.set(false);
+        watch_on_close.set(false);
         tasks_on_close.cancel_all_running();
         logger_on_close.info(
             "app",

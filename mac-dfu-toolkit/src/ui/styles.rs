@@ -136,6 +136,33 @@ button.hero-start-btn:hover {
     font-size: 10.5px;
     font-weight: 700;
 }
+
+.dfu-banner-ok {
+    background-color: #1f7a3d;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+.dfu-banner-warn {
+    background-color: #9a5b00;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+.dfu-banner-off {
+    background-color: #8c2620;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 12px 16px;
+}
+
+.dfu-banner-ok label,
+.dfu-banner-warn label,
+.dfu-banner-off label {
+    color: #ffffff;
+}
 "#;
 
 pub fn install_app_css() {

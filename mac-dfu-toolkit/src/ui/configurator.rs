@@ -3,7 +3,9 @@
 //! (Refresh, Select IPSW, Revive Preflight, Restore Safety Gate, Get Info), and live Device Inspector.
 //! Strictly safe: never silently flashes or erases devices, and never bypasses Activation Lock.
 
-use crate::services::apple_device::{list_connected_apple_devices, ConnectedAppleDevice};
+use crate::services::apple_device::{
+    check_live_dfu_status, list_connected_apple_devices, ConnectedAppleDevice,
+};
 use crate::services::dfu_probe::libirecovery_contains_model;
 use crate::services::tasks::TaskState;
 use crate::services::validation::{inspect_ipsw_manifest_fast, FastIpswSummary};
@@ -13,11 +15,11 @@ use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
     Align, Box as GtkBox, Button, FileDialog, FileFilter, FlowBox, Image, Label, Orientation,
-    ScrolledWindow, SelectionMode,
+    ScrolledWindow, SelectionMode, ToggleButton,
 };
 use libadwaita as adw;
 use libadwaita::prelude::*;
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -65,7 +67,7 @@ fn make_device_tile(dev: &ConnectedAppleDevice) -> GtkBox {
     tile
 }
 
-pub fn build_configurator_view(ctx: UiContext) -> ScrolledWindow {
+pub fn build_configurator_view(ctx: UiContext, watch_active: Rc<Cell<bool>>) -> ScrolledWindow {
     let container = GtkBox::new(Orientation::Vertical, 14);
     container.set_margin_top(16);
     container.set_margin_bottom(16);
@@ -79,6 +81,7 @@ pub fn build_configurator_view(ctx: UiContext) -> ScrolledWindow {
     title.set_xalign(0.0);
     title.set_hexpand(true);
 
+    let live_watch_btn = ToggleButton::with_label("Live DFU Watch (2s)");
     let refresh_btn = Button::with_label("Refresh Devices");
     let ipsw_btn = Button::with_label("Select IPSW...");
     let info_btn = Button::with_label("Get Info");
@@ -88,12 +91,28 @@ pub fn build_configurator_view(ctx: UiContext) -> ScrolledWindow {
     restore_btn.add_css_class("destructive-action");
 
     toolbar.append(&title);
+    toolbar.append(&live_watch_btn);
     toolbar.append(&refresh_btn);
     toolbar.append(&ipsw_btn);
     toolbar.append(&info_btn);
     toolbar.append(&revive_btn);
     toolbar.append(&restore_btn);
     container.append(&toolbar);
+
+    // Easy Live DFU Mode & USB Open Status Banner
+    let dfu_banner = GtkBox::new(Orientation::Vertical, 4);
+    dfu_banner.add_css_class("dfu-banner-off");
+    let dfu_headline_lbl = Label::new(Some("Checking Mac USB & DFU Mode..."));
+    dfu_headline_lbl.add_css_class("heading");
+    dfu_headline_lbl.set_xalign(0.0);
+    dfu_headline_lbl.set_wrap(true);
+    let dfu_detail_lbl = Label::new(Some("Checking /dev/bus/usb open status..."));
+    dfu_detail_lbl.set_xalign(0.0);
+    dfu_detail_lbl.set_wrap(true);
+    dfu_detail_lbl.set_selectable(true);
+    dfu_banner.append(&dfu_headline_lbl);
+    dfu_banner.append(&dfu_detail_lbl);
+    container.append(&dfu_banner);
 
     // Selected IPSW Ribbon
     let ipsw_ribbon = Label::new(Some(
@@ -210,11 +229,24 @@ pub fn build_configurator_view(ctx: UiContext) -> ScrolledWindow {
         let devices_state = devices_state.clone();
         let selected_idx = selected_idx.clone();
         let render_inspector = render_inspector.clone();
+        let dfu_banner = dfu_banner.clone();
+        let dfu_headline_lbl = dfu_headline_lbl.clone();
+        let dfu_detail_lbl = dfu_detail_lbl.clone();
         move || {
+            let candidates = ctx.config.borrow().candidate_dfu_usb_ids.clone();
+
+            // Update Easy DFU & USB Open Banner
+            let live = check_live_dfu_status(&candidates);
+            dfu_banner.remove_css_class("dfu-banner-ok");
+            dfu_banner.remove_css_class("dfu-banner-warn");
+            dfu_banner.remove_css_class("dfu-banner-off");
+            dfu_banner.add_css_class(&live.badge_css);
+            dfu_headline_lbl.set_text(&live.headline);
+            dfu_detail_lbl.set_text(&live.detail);
+
             while let Some(ch) = flow_box.first_child() {
                 flow_box.remove(&ch);
             }
-            let candidates = ctx.config.borrow().candidate_dfu_usb_ids.clone();
             let found = list_connected_apple_devices(&candidates);
             if found.is_empty() {
                 let empty = Label::new(Some(
@@ -260,6 +292,31 @@ pub fn build_configurator_view(ctx: UiContext) -> ScrolledWindow {
         refresh_btn.connect_clicked(move |_| {
             logger.info("configurator", "Refreshing connected Apple devices...");
             scan_devices();
+        });
+    }
+
+    // Easy Live DFU Watch (auto-polls every 2 seconds so user sees 05ac:1901 -> 05ac:1227 live!)
+    {
+        let watch_active = watch_active.clone();
+        let scan_devices = scan_devices.clone();
+        let logger = ctx.logger.clone();
+        live_watch_btn.connect_toggled(move |btn| {
+            if btn.is_active() {
+                watch_active.set(true);
+                logger.info("configurator", "Started Live DFU Watch (2s interval).");
+                let flag = watch_active.clone();
+                let scan = scan_devices.clone();
+                glib::timeout_add_seconds_local(2, move || {
+                    if !flag.get() {
+                        return glib::ControlFlow::Break;
+                    }
+                    scan();
+                    glib::ControlFlow::Continue
+                });
+            } else {
+                watch_active.set(false);
+                logger.info("configurator", "Stopped Live DFU Watch.");
+            }
         });
     }
 
