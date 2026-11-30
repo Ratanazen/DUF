@@ -4,7 +4,9 @@ use mac_dfu_toolkit::errors::AppError;
 use mac_dfu_toolkit::models::ipsw::{CatalogSigningStatus, IpswEntry};
 use mac_dfu_toolkit::services::download::download_ipsw_with_cancel;
 use mac_dfu_toolkit::services::system_info::query_disk_space_bytes;
-use mac_dfu_toolkit::services::tasks::{TaskManager, TaskState};
+use mac_dfu_toolkit::services::tasks::{
+    resolve_task_title, validate_task_request, TaskManager, TaskState, TaskTemplate,
+};
 use mac_dfu_toolkit::services::validation::{inspect_ipsw_manifest_fast, validate_local_file};
 use std::fs::File;
 use std::io::Write;
@@ -121,4 +123,73 @@ fn test_bugfix_fast_ipsw_manifest_and_nonexistent_disk_path() {
     std::fs::write(&aria2_ctrl, b"partial").unwrap();
     let err = inspect_ipsw_manifest_fast(&ipsw).unwrap_err();
     assert!(err.to_string().contains("Incomplete download detected"));
+}
+
+#[test]
+fn test_add_task_templates_checklist_and_cancel_race_guard() {
+    let all = TaskTemplate::all();
+    assert_eq!(all.len(), 7);
+    for (idx, tpl) in all.iter().enumerate() {
+        assert_eq!(TaskTemplate::from_index(idx as u32), *tpl);
+        assert!(!tpl.label().is_empty());
+        assert!(!tpl.category().is_empty());
+        assert!(!tpl.description().is_empty());
+    }
+    assert!(TaskTemplate::ValidateLocalFile.requires_file_path());
+    assert!(!TaskTemplate::UsbDfuScan.requires_file_path());
+    assert!(TaskTemplate::CustomChecklist.is_manual());
+    assert!(!TaskTemplate::DependencyAudit.is_manual());
+
+    // Title resolution & validation
+    assert_eq!(
+        resolve_task_title(TaskTemplate::UsbDfuScan, "   "),
+        "Apple USB & DFU Probe"
+    );
+    assert_eq!(
+        resolve_task_title(TaskTemplate::CustomChecklist, "  Check USB-C cable  "),
+        "Check USB-C cable"
+    );
+    assert!(validate_task_request(TaskTemplate::ValidateLocalFile, "", "   ").is_err());
+    assert_eq!(
+        validate_task_request(
+            TaskTemplate::ValidateLocalFile,
+            "",
+            "/tmp/UniversalMac_Restore.ipsw"
+        )
+        .unwrap(),
+        "Validate Local IPSW / PKG / DMG"
+    );
+
+    // Manual checklist lifecycle + update_detail + cancel race protection
+    let tm = TaskManager::new();
+    let checklist_id = tm.add_checklist_task(
+        TaskTemplate::CustomChecklist.category(),
+        "Verify Time Machine backup",
+        "Pending confirmation",
+    );
+    tm.update_detail(checklist_id, "Checking external SSD backup...");
+    let running = tm.list(Some(TaskState::Running));
+    assert_eq!(running.len(), 1);
+    assert!(running[0].is_manual);
+    assert_eq!(running[0].detail, "Checking external SSD backup...");
+
+    tm.finish_task(checklist_id, TaskState::Completed, "Backup verified.");
+    let done = tm.list(Some(TaskState::Completed));
+    assert_eq!(done.len(), 1);
+    assert!(done[0].duration_ms().is_some());
+
+    // Cancelled task MUST NOT be overwritten by a late finish_task() or update_detail()
+    let (bg_id, flag) = tm.start_task("USB/DFU", "Late USB Scan", "Scanning...");
+    assert!(tm.cancel_task(bg_id));
+    assert!(flag.load(Ordering::Relaxed));
+    tm.update_detail(bg_id, "Should be ignored");
+    tm.finish_task(
+        bg_id,
+        TaskState::Completed,
+        "Late completion should not win",
+    );
+    let cancelled = tm.list(Some(TaskState::Cancelled));
+    assert_eq!(cancelled.len(), 1);
+    assert_eq!(cancelled[0].id, bg_id);
+    assert_eq!(cancelled[0].detail, "Cancelled by user.");
 }

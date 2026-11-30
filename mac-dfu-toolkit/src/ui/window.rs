@@ -108,6 +108,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
     let (dfu_view, dfu_poll_toggle) = build_dfu_view(ctx.clone(), polling_active.clone());
     let (hdmi_view, stop_hdmi_preview) =
         build_hdmi_display_view(ctx.clone(), hdmi_stop_signal.clone());
+    let (tasks_view, refresh_tasks) = build_tasks_view(ctx.clone());
 
     stack.add_named(
         &build_configurator_view(ctx.clone(), configurator_watch.clone()),
@@ -121,7 +122,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
     stack.add_named(&build_usb_builder_view(ctx.clone()), Some("usb_builder"));
     stack.add_named(&build_validation_view(ctx.clone()), Some("validation"));
     stack.add_named(&build_restore_guide_view(), Some("restore_guide"));
-    stack.add_named(&build_tasks_view(ctx.clone()), Some("tasks"));
+    stack.add_named(&tasks_view, Some("tasks"));
     stack.add_named(&build_logs_view(ctx.clone()), Some("logs"));
     stack.add_named(&build_reports_view(ctx.clone()), Some("reports"));
     stack.add_named(
@@ -135,6 +136,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
     let poll_for_nav = polling_active.clone();
     let dfu_toggle_for_nav = dfu_poll_toggle.clone();
     let stop_hdmi_for_nav = stop_hdmi_preview.clone();
+    let refresh_tasks_for_nav = refresh_tasks.clone();
     let sidebar_list = build_sidebar(move |view_id| {
         if view_id != "dfu" && poll_for_nav.get() {
             poll_for_nav.set(false);
@@ -144,6 +146,9 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
         }
         if view_id != "hdmi_display" {
             stop_hdmi_for_nav();
+        }
+        if view_id == "tasks" {
+            refresh_tasks_for_nav();
         }
         stack_for_nav.set_visible_child_name(view_id);
     });
@@ -237,6 +242,10 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
                 }
                 gdk::Key::_8 => {
                     select_sidebar_view(&sidebar_for_keys, "hdmi_display");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_9 => {
+                    select_sidebar_view(&sidebar_for_keys, "tasks");
                     return gtk4::glib::Propagation::Stop;
                 }
                 _ => {}

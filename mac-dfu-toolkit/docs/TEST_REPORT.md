@@ -14,7 +14,7 @@
 | `cargo fmt --check` | **PASS** | 0 formatting diffs |
 | `cargo check` | **PASS** | Clean build (`mac-dfu-toolkit v2.2.0`) |
 | `cargo clippy --all-targets --all-features -- -D warnings` | **PASS** | 0 errors, 0 warnings |
-| `cargo test` | **PASS** | **31/31 integration tests passed** (`diagnostic_tests`: 5, `hdmi_capture_tests`: 3, `ipsw_api_tests`: 6, `task_and_bugfix_tests`: 4, `usb_parser_tests`: 9, `validation_tests`: 4) |
+| `cargo test` | **PASS** | **32/32 integration tests passed** (`diagnostic_tests`: 5, `hdmi_capture_tests`: 3, `ipsw_api_tests`: 6, `task_and_bugfix_tests`: 5, `usb_parser_tests`: 9, `validation_tests`: 4) |
 | `./scripts/install-local.sh` (`cargo build --release`) | **PASS** | Built & installed `/home/reny/.local/bin/mac-dfu-toolkit` (`8.4M`) + SVG assets + `dfu-studio.desktop` |
 | `./scripts/package-linux.sh --dry-run` & `./scripts/package-linux.sh` | **PASS** | Built native Linux `x86_64` package `dist/apple-silicon-dfu-studio-2.2.0-linux-x86_64.tar.gz` + `.sha256` (including `70-dfu-studio-apple-usb.rules` + install/rollback scripts; NOT a macOS `.pkg`) |
 | Live Hardware USB & udev Test (`mac-dfu-toolkit --probe-usb`) | **PASS** | Live Mac mini detected via sysfs (`05ac:1901`, `bcdDevice: 0901`, exact model unverified over raw USB); post-udev `2. USB Accessible: [PASS] USB Open: YES` (`user:reny:rw-` via `70-dfu-studio-apple-usb.rules`, `usbmuxd` active) |
