@@ -7,8 +7,44 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fs::{self, File};
 use std::io::Read;
+#[cfg(unix)]
+use std::os::unix::fs::MetadataExt;
 use std::path::Path;
 use zip::ZipArchive;
+
+/// Detect incomplete aria2 sparse downloads (companion `<file>.aria2` control file).
+fn check_incomplete_aria2_companion(path: &Path, nominal_bytes: u64) -> Option<String> {
+    let mut aria2_os = path.as_os_str().to_os_string();
+    aria2_os.push(".aria2");
+    let aria2_path = std::path::PathBuf::from(aria2_os);
+    if !aria2_path.is_file() {
+        return None;
+    }
+    #[cfg(unix)]
+    let allocated_note = fs::metadata(path)
+        .map(|m| {
+            let alloc = m.blocks().saturating_mul(512);
+            format!(
+                "only {:.2} GiB downloaded on disk out of {:.2} GiB",
+                alloc as f64 / (1024.0 * 1024.0 * 1024.0),
+                nominal_bytes as f64 / (1024.0 * 1024.0 * 1024.0)
+            )
+        })
+        .unwrap_or_else(|_| "partial sparse download".into());
+    #[cfg(not(unix))]
+    let allocated_note = format!(
+        "partial download of {:.2} GiB",
+        nominal_bytes as f64 / (1024.0 * 1024.0 * 1024.0)
+    );
+
+    Some(format!(
+        "Incomplete download detected: companion '{}' exists ({allocated_note}). Finish downloading the full IPSW via aria2c or IPSW Manager before using it. (ឯកសារ IPSW ទាញយកមិនទាន់ចប់ 100% ទេ!)",
+        aria2_path
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or(".aria2")
+    ))
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FastIpswSummary {
@@ -45,6 +81,12 @@ pub fn inspect_ipsw_manifest_fast(path: &Path) -> Result<FastIpswSummary, AppErr
         return Err(AppError::ValidationFailed {
             path: path.display().to_string(),
             reason: "IPSW file is 0 bytes (incomplete download).".into(),
+        });
+    }
+    if let Some(reason) = check_incomplete_aria2_companion(path, size_bytes) {
+        return Err(AppError::ValidationFailed {
+            path: path.display().to_string(),
+            reason,
         });
     }
     let filename = path
@@ -148,6 +190,12 @@ pub fn validate_local_file(
         return Err(AppError::ValidationFailed {
             path: path.display().to_string(),
             reason: "File is 0 bytes (incomplete or failed download).".into(),
+        });
+    }
+    if let Some(reason) = check_incomplete_aria2_companion(path, size_bytes) {
+        return Err(AppError::ValidationFailed {
+            path: path.display().to_string(),
+            reason,
         });
     }
 

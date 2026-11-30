@@ -113,4 +113,12 @@ fn test_bugfix_fast_ipsw_manifest_and_nonexistent_disk_path() {
     assert_eq!(summary.build_version, "24G90");
     assert!(summary.supports_macmini9_1);
     assert_eq!(summary.supported_models_count, 2);
+
+    // Companion `.aria2` control file flags incomplete sparse download explicitly
+    let aria2_ctrl = tmp
+        .path()
+        .join("UniversalMac_15.6.1_24G90_Restore.ipsw.aria2");
+    std::fs::write(&aria2_ctrl, b"partial").unwrap();
+    let err = inspect_ipsw_manifest_fast(&ipsw).unwrap_err();
+    assert!(err.to_string().contains("Incomplete download detected"));
 }

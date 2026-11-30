@@ -1,0 +1,10 @@
+# Arch Linux Apple Silicon DFU Toolkit v2.0 (`rios-dfu`)
+# Least-privilege USB diagnostic access for active local desktop seat user.
+#
+# Priority 70 executes BEFORE /usr/lib/udev/rules.d/73-seat-late.rules so
+# systemd's RUN{builtin}+="uaccess" applies dynamic per-seat POSIX ACLs
+# without broad world-writable permissions and without stopping usbmuxd.
+
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1227", TAG+="uaccess"
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1281", TAG+="uaccess"
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1901", TAG+="uaccess"

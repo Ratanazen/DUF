@@ -1,27 +1,34 @@
 # Maintainer: Mac DFU Toolkit Contributors
+# NOTE: To avoid colliding with the Rust `src/` directory, run `scripts/install-local.sh`
+# for zero-root user installation, OR build with `BUILDDIR=/tmp/dfu-studio-pkg makepkg -si`.
 pkgname=mac-dfu-toolkit
-pkgver=2.1.0
+pkgver=2.2.0
 pkgrel=1
-pkgdesc="Native GTK4 + Libadwaita diagnostic and Apple Silicon recovery guide toolkit for Arch Linux"
+pkgdesc="DFU Studio — Native GTK4 + Libadwaita USB diagnostics and Apple Silicon recovery guide for Arch Linux"
 arch=('x86_64')
 url="https://support.apple.com/en-us/108900"
 license=('MIT')
 depends=('gtk4' 'libadwaita' 'usbutils')
 makedepends=('cargo' 'pkgconf')
+options=('!debug')
 
 build() {
   cd "${startdir}"
-  cargo build --release --locked
+  cargo build --release
 }
 
 check() {
   cd "${startdir}"
-  cargo test --locked
+  cargo test
 }
 
 package() {
   cd "${startdir}"
   install -Dm755 "target/release/${pkgname}" "${pkgdir}/usr/bin/${pkgname}"
   install -Dm644 "assets/mac-mini-hero.svg" "${pkgdir}/usr/share/${pkgname}/mac-mini-hero.svg"
+  install -Dm644 "assets/macbook-hero.svg" "${pkgdir}/usr/share/${pkgname}/macbook-hero.svg"
+  install -Dm644 "assets/iphone-hero.svg" "${pkgdir}/usr/share/${pkgname}/iphone-hero.svg"
+  install -Dm644 "assets/dfu-studio.desktop" "${pkgdir}/usr/share/applications/dfu-studio.desktop"
+  install -Dm644 "packaging/udev/70-dfu-studio-apple-usb.rules" "${pkgdir}/usr/lib/udev/rules.d/70-dfu-studio-apple-usb.rules"
   install -Dm644 "LICENSE" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
 }

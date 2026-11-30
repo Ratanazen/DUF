@@ -4,10 +4,15 @@ use gtk4::prelude::*;
 use gtk4::{Box as GtkBox, Image, Label, ListBox, ListBoxRow, Orientation, SelectionMode};
 
 pub const NAV_ITEMS: &[(&str, &str, &str)] = &[
-    ("configurator", "Apple Configurator", "view-grid-symbolic"),
+    ("configurator", "Devices (DFU Studio)", "view-grid-symbolic"),
     ("overview", "Overview", "go-home-symbolic"),
     ("diagnostics", "Device Diagnostics", "computer-symbolic"),
     ("dfu", "USB / DFU", "drive-removable-media-symbolic"),
+    (
+        "hdmi_display",
+        "Mac Display (HDMI)",
+        "video-display-symbolic",
+    ),
     ("ipsw", "IPSW Manager", "folder-download-symbolic"),
     (
         "usb_builder",

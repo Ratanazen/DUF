@@ -117,7 +117,11 @@ pub fn build_diagnostics_view(ctx: UiContext) -> ScrolledWindow {
             glib::timeout_add_local(std::time::Duration::from_millis(80), move || {
                 match rx.try_recv() {
                     Ok((state, detail)) => {
-                        net_row.set_subtitle(&format!("[{}] {}", state.label(), detail));
+                        net_row.set_subtitle(&glib::markup_escape_text(&format!(
+                            "[{}] {}",
+                            state.label(),
+                            detail
+                        )));
                         logger.info("network", &format!("[{}] {}", state.label(), detail));
                         {
                             let mut s = snap_rc.borrow_mut();

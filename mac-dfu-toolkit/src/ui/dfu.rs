@@ -2,6 +2,7 @@
 
 use crate::models::device::UsbConnectionState;
 use crate::models::diagnostic::CheckState;
+use crate::services::apple_device::scan_apple_devices_snapshot;
 use crate::services::dfu_probe::{
     libirecovery_contains_model, probe_idevicerestore_help, probe_irecovery_query,
     probe_kernel_usb_logs,
@@ -16,7 +17,10 @@ use libadwaita::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> ScrolledWindow {
+pub fn build_dfu_view(
+    ctx: UiContext,
+    polling_active: Rc<Cell<bool>>,
+) -> (ScrolledWindow, ToggleButton) {
     let container = GtkBox::new(Orientation::Vertical, 14);
     container.set_margin_top(18);
     container.set_margin_bottom(18);
@@ -44,6 +48,68 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
     notice.set_xalign(0.0);
     notice.add_css_class("dim-label");
     container.append(&notice);
+
+    // Live DFU Mode & USB Permission Readiness Banner
+    let dfu_banner = GtkBox::new(Orientation::Vertical, 4);
+    dfu_banner.add_css_class("dfu-banner-off");
+    let dfu_headline_lbl = Label::new(Some("Checking live Apple USB & DFU Mode status..."));
+    dfu_headline_lbl.add_css_class("heading");
+    dfu_headline_lbl.set_xalign(0.0);
+    dfu_headline_lbl.set_wrap(true);
+    let dfu_detail_lbl = Label::new(Some("Waiting for USB scan..."));
+    dfu_detail_lbl.set_xalign(0.0);
+    dfu_detail_lbl.set_wrap(true);
+    dfu_detail_lbl.set_selectable(true);
+    dfu_banner.append(&dfu_headline_lbl);
+    dfu_banner.append(&dfu_detail_lbl);
+    container.append(&dfu_banner);
+
+    // Explicit 4-State Diagnostic Summary (USB Detected | USB Accessible | DFU Verified | Restore Supported)
+    let states_group = adw::PreferencesGroup::builder()
+        .title("USB &amp; DFU State Breakdown")
+        .description("Separates USB detection, R/W node permissions, protocol DFU verification, and Linux restore support")
+        .build();
+    let s_det_row = adw::ActionRow::builder().title("1. USB Detected").build();
+    let s_acc_row = adw::ActionRow::builder()
+        .title("2. USB Accessible (R/W)")
+        .build();
+    let s_dfu_row = adw::ActionRow::builder()
+        .title("3. DFU Verified (irecovery -q)")
+        .build();
+    let s_rst_row = adw::ActionRow::builder()
+        .title("4. Restore Supported (Linux)")
+        .build();
+    states_group.add(&s_det_row);
+    states_group.add(&s_acc_row);
+    states_group.add(&s_dfu_row);
+    states_group.add(&s_rst_row);
+    container.append(&states_group);
+
+    // Guided Desktop DFU Stopwatch (Khmer + English) — helps hit the exact 10s Power-hold window
+    let guide_group = adw::PreferencesGroup::builder()
+        .title("Guided Mac mini M1 DFU Entry Stopwatch (ឧបករណ៍រាប់វិនាទីចូល DFU)")
+        .description("Unplug all other USB devices, use DFU port next to Ethernet, unplug power, then press Start Timer while holding Power + plugging power back in")
+        .build();
+    let timer_box = GtkBox::new(Orientation::Vertical, 8);
+    let timer_btns = GtkBox::new(Orientation::Horizontal, 8);
+    let start_timer_btn = Button::with_label("Start 10s DFU Hold Timer");
+    start_timer_btn.add_css_class("suggested-action");
+    let stop_timer_btn = Button::with_label("Reset Timer");
+    stop_timer_btn.set_sensitive(false);
+    timer_btns.append(&start_timer_btn);
+    timer_btns.append(&stop_timer_btn);
+
+    let timer_lbl = Label::new(Some(
+        "Ready: 1) ដកឧបករណ៍ USB ផ្សេងៗទាំងអស់ + ដកខ្សែភ្លើង Mac mini ១០ វិនាទី\n\
+         2) សង្កត់ប៊ូតុង Power ជាប់ + ដោតខ្សែភ្លើងចូលវិញ រួចចុច 'Start 10s DFU Hold Timer' (រក្សាសង្កត់រហូតដល់ចេញ DFU Verified)",
+    ));
+    timer_lbl.set_xalign(0.0);
+    timer_lbl.set_wrap(true);
+    timer_lbl.add_css_class("monospace");
+    timer_box.append(&timer_btns);
+    timer_box.append(&timer_lbl);
+    guide_group.add(&timer_box);
+    container.append(&guide_group);
 
     let status_group = adw::PreferencesGroup::builder()
         .title("Connected USB Devices")
@@ -213,13 +279,46 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
     let do_refresh = {
         let ctx = ctx.clone();
         let usb_list_label = usb_list_label.clone();
+        let dfu_banner = dfu_banner.clone();
+        let dfu_headline_lbl = dfu_headline_lbl.clone();
+        let dfu_detail_lbl = dfu_detail_lbl.clone();
+        let s_det_row = s_det_row.clone();
+        let s_acc_row = s_acc_row.clone();
+        let s_dfu_row = s_dfu_row.clone();
+        let s_rst_row = s_rst_row.clone();
         move || {
             let candidates = ctx.config.borrow().candidate_dfu_usb_ids.clone();
+            let (live, _) = scan_apple_devices_snapshot(&candidates);
+            dfu_banner.remove_css_class("dfu-banner-ok");
+            dfu_banner.remove_css_class("dfu-banner-warn");
+            dfu_banner.remove_css_class("dfu-banner-off");
+            dfu_banner.add_css_class(&live.badge_css);
+            dfu_headline_lbl.set_text(&live.headline);
+            dfu_detail_lbl.set_text(&live.detail);
+
+            s_det_row.set_subtitle(&glib::markup_escape_text(&format!(
+                "[{}] {}",
+                live.states.usb_detected.state.label(),
+                live.states.usb_detected.summary
+            )));
+            s_acc_row.set_subtitle(&glib::markup_escape_text(&format!(
+                "[{}] {}",
+                live.states.usb_accessible.state.label(),
+                live.states.usb_accessible.summary
+            )));
+            s_dfu_row.set_subtitle(&glib::markup_escape_text(&format!(
+                "[{}] {}",
+                live.states.dfu_verified.state.label(),
+                live.states.dfu_verified.summary
+            )));
+            s_rst_row.set_subtitle(&glib::markup_escape_text(&format!(
+                "[{}] {}",
+                live.states.restore_supported.state.label(),
+                live.states.restore_supported.summary
+            )));
+
             match enumerate_usb_devices(&candidates) {
                 Ok(devs) => {
-                    let has_dfu = devs
-                        .iter()
-                        .any(|d| d.state == UsbConnectionState::CandidateDfu);
                     let text = if devs.is_empty() {
                         "No USB devices reported.".to_string()
                     } else {
@@ -248,11 +347,7 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
                     let mut snap = ctx.snapshot.borrow_mut();
                     snap.usb_devices = devs;
                     snap.usb_state = CheckState::Pass;
-                    snap.dfu_state = if has_dfu {
-                        CheckState::Warning
-                    } else {
-                        CheckState::NotTested
-                    };
+                    snap.dfu_state = live.states.dfu_verified.state;
                 }
                 Err(e) => {
                     usb_list_label.set_text(&format!("[FAIL] {e}"));
@@ -272,11 +367,87 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
         refresh_btn.connect_clicked(move |_| do_refresh());
     }
 
+    // Guided 10s DFU Hold Stopwatch (live-checks USB every second & auto-stops once DFU detected)
+    let timer_gen = Rc::new(Cell::new(0u64));
+    {
+        let ctx = ctx.clone();
+        let timer_gen = timer_gen.clone();
+        let timer_lbl = timer_lbl.clone();
+        let stop_timer_btn = stop_timer_btn.clone();
+        let do_refresh = do_refresh.clone();
+        start_timer_btn.connect_clicked(move |start_btn| {
+            let my_gen = timer_gen.get().wrapping_add(1);
+            timer_gen.set(my_gen);
+            start_btn.set_sensitive(false);
+            stop_timer_btn.set_sensitive(true);
+            let elapsed = Rc::new(Cell::new(0u32));
+            timer_lbl.set_text(
+                "⏱ 0s / 10s — HOLD Power button while plugging Mac mini power cord in... (សង្កត់ Power ជាប់!)",
+            );
+
+            let ctx = ctx.clone();
+            let timer_gen = timer_gen.clone();
+            let timer_lbl = timer_lbl.clone();
+            let start_btn = start_btn.clone();
+            let stop_timer_btn = stop_timer_btn.clone();
+            let do_refresh = do_refresh.clone();
+            glib::timeout_add_seconds_local(1, move || {
+                if timer_gen.get() != my_gen {
+                    return glib::ControlFlow::Break;
+                }
+                let sec = elapsed.get() + 1;
+                elapsed.set(sec);
+                do_refresh();
+
+                let candidates = ctx.config.borrow().candidate_dfu_usb_ids.clone();
+                let (live, _) = scan_apple_devices_snapshot(&candidates);
+                if live.is_dfu_verified || live.is_dfu_mode {
+                    timer_lbl.set_text(&format!(
+                        "[PASS] DFU DETECTED at {sec}s! Release Power button now! (រកឃើញ DFU នៅវិនាទីទី {sec} — ប្រលែងប៊ូតុង Power!)"
+                    ));
+                    start_btn.set_sensitive(true);
+                    stop_timer_btn.set_sensitive(false);
+                    return glib::ControlFlow::Break;
+                }
+
+                if sec >= 12 {
+                    timer_lbl.set_text(
+                        "⏱ 12s elapsed — DFU not yet seen. Release Power, check leftmost USB-C port next to Ethernet (not Thunderbolt 3 cable), unplug all other USB devices, and retry.",
+                    );
+                    start_btn.set_sensitive(true);
+                    stop_timer_btn.set_sensitive(false);
+                    return glib::ControlFlow::Break;
+                }
+
+                timer_lbl.set_text(&format!(
+                    "⏱ {sec}s / 10s — Keep holding Power button until DFU appears (សង្កត់ប៊ូតុង Power ជាប់... {sec}s)"
+                ));
+                glib::ControlFlow::Continue
+            });
+        });
+    }
+    {
+        let timer_gen = timer_gen.clone();
+        let timer_lbl = timer_lbl.clone();
+        let start_timer_btn = start_timer_btn.clone();
+        stop_timer_btn.connect_clicked(move |btn| {
+            timer_gen.set(timer_gen.get().wrapping_add(1));
+            start_timer_btn.set_sensitive(true);
+            btn.set_sensitive(false);
+            timer_lbl.set_text("Timer reset. Ready to start 10s DFU Hold Timer.");
+        });
+    }
+
+    let poll_generation = Rc::new(Cell::new(0u64));
     {
         let ctx = ctx.clone();
         let polling_active = polling_active.clone();
+        let poll_generation = poll_generation.clone();
         let do_refresh = do_refresh.clone();
         poll_toggle.connect_toggled(move |btn| {
+            let next_gen = poll_generation.get().wrapping_add(1);
+            poll_generation.set(next_gen);
+
             if btn.is_active() {
                 polling_active.set(true);
                 let interval = ctx.config.borrow().refresh_interval_secs.max(2);
@@ -285,9 +456,10 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
                     &format!("Started cancellable USB polling every {interval}s."),
                 );
                 let polling_flag = polling_active.clone();
+                let gen_ref = poll_generation.clone();
                 let do_refresh = do_refresh.clone();
                 glib::timeout_add_seconds_local(interval as u32, move || {
-                    if !polling_flag.get() {
+                    if !polling_flag.get() || gen_ref.get() != next_gen {
                         return glib::ControlFlow::Break;
                     }
                     do_refresh();
@@ -303,5 +475,5 @@ pub fn build_dfu_view(ctx: UiContext, polling_active: Rc<Cell<bool>>) -> Scrolle
     let scroll = ScrolledWindow::new();
     scroll.set_vexpand(true);
     scroll.set_child(Some(&container));
-    scroll
+    (scroll, poll_toggle)
 }

@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rios-dfu"
+version = "3.0.0"
+description = "Arch Linux Apple Silicon DFU Toolkit v3.0 — Native USB/DFU detection, DFU Entry Assistant, macOS Sequoia 15 IPSW management, diagnostics & repair, and verified recovery workflows for Mac mini M1 (2020)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+gui = ["PySide6>=6.6"]
+usb = ["pyusb>=1.2"]
+http = ["requests>=2.31"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+rios-dfu = "rios_dfu.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

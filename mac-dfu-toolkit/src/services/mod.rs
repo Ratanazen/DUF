@@ -2,6 +2,7 @@ pub mod apple_device;
 pub mod dependencies;
 pub mod dfu_probe;
 pub mod download;
+pub mod hdmi_capture;
 pub mod ipsw_api;
 pub mod logger;
 pub mod reports;

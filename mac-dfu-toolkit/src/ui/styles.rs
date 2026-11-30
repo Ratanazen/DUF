@@ -163,6 +163,18 @@ button.hero-start-btn:hover {
 .dfu-banner-off label {
     color: #ffffff;
 }
+
+.hdmi-viewport {
+    background-color: #0b0f17;
+    color: rgba(255, 255, 255, 0.88);
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 12px;
+}
+
+.hdmi-viewport label {
+    color: rgba(255, 255, 255, 0.85);
+}
 "#;
 
 pub fn install_app_css() {

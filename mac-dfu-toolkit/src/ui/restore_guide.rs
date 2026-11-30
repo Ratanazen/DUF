@@ -9,19 +9,19 @@ use libadwaita::prelude::*;
 const OFFICIAL_STEPS: &[(&str, &str)] = &[
     (
         "1. Prepare the Second Mac",
-        "Apple's officially supported Apple Silicon DFU Revive/Restore workflow requires a second Mac running macOS Sonoma 14 or later (with Finder) or Apple Configurator 2.",
+        "Apple's officially supported Apple Silicon DFU Revive/Restore workflow requires a second Mac running macOS Sonoma 14 or later (with Finder) and at least 60 GB of available storage space.",
     ),
     (
-        "2. Connect Power & Internet",
-        "Plug the host Mac into reliable AC power and ensure it has a stable internet connection for Apple TSS firmware signing.",
+        "2. Connect Power &amp; Internet",
+        "Plug the host Mac into reliable AC power and ensure internet access to Apple's network (17.0.0.0/8) without VPN/proxy interference.",
     ),
     (
         "3. Connect USB-C Data Cable to Mac mini M1",
-        "Use a verified USB-C data cable (not charge-only). On Mac mini M1 (Macmini9,1), plug it into the LEFTMOST Thunderbolt/USB-C port (closest to the Ethernet port on the rear).",
+        "Use a USB-C to USB-C cable that supports data and charging (do NOT use a Thunderbolt 3 cable or USB hub). On Mac mini M1, plug it into the DFU port (leftmost Thunderbolt/USB-C port closest to Ethernet) and unplug everything from all other USB ports.",
     ),
     (
-        "4. Enter DFU Mode (Mac mini M1)",
-        "Unplug the Mac mini power cord for 10 seconds. Hold the power button while plugging the power cord back in. Keep holding for ~3 seconds after the amber status light appears, then release.",
+        "4. Enter DFU Mode (Desktop Mac — Official HT213662)",
+        "Unplug the Mac mini from power. Press and hold the power button, plug the power cord back in while holding, and keep holding for up to 10 seconds until the host Mac shows the DFU window in Finder (blank screen on target Mac).",
     ),
     (
         "5. Wait for Finder on the Host Mac",
@@ -40,7 +40,7 @@ const OFFICIAL_STEPS: &[(&str, &str)] = &[
         "Even after a DFU Restore, Find My Activation Lock may still require the previously associated Apple Account and password.",
     ),
     (
-        "9. Legitimate Ownership & Apple Support",
+        "9. Legitimate Ownership &amp; Apple Support",
         "Ask the previous owner to remove the Mac from Find My (icloud.com/find), or contact Apple Support with valid original proof of purchase.",
     ),
 ];

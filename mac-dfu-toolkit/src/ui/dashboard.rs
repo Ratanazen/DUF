@@ -26,8 +26,21 @@ pub fn resolve_asset_path(rel_path: &str) -> Option<PathBuf> {
     if let Ok(exe) = std::env::current_exe() {
         if let Some(bin_dir) = exe.parent() {
             candidates.push(bin_dir.join("../assets").join(&fname));
+            candidates.push(bin_dir.join("../share/mac-dfu-toolkit").join(&fname));
             candidates.push(bin_dir.join(rel_path));
         }
+    }
+    if let Ok(xdg_data) = std::env::var("XDG_DATA_HOME") {
+        if !xdg_data.trim().is_empty() {
+            candidates.push(PathBuf::from(xdg_data).join("mac-dfu-toolkit").join(&fname));
+        }
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        candidates.push(
+            PathBuf::from(home)
+                .join(".local/share/mac-dfu-toolkit")
+                .join(&fname),
+        );
     }
     candidates.push(PathBuf::from("/usr/share/mac-dfu-toolkit").join(&fname));
     candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(rel_path));
@@ -302,11 +315,11 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
                 ));
             }
 
-            os_row.set_subtitle(&format!(
+            os_row.set_subtitle(&glib::markup_escape_text(&format!(
                 "{} — Kernel {}",
                 snap.host.os_name, snap.host.kernel
-            ));
-            arch_row.set_subtitle(&snap.host.architecture);
+            )));
+            arch_row.set_subtitle(&glib::markup_escape_text(&snap.host.architecture));
             disk_row.set_subtitle(&format!(
                 "{:.2} GiB free / {:.2} GiB total",
                 snap.host.disk_free_gib(),
@@ -321,11 +334,11 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
                 "[{}] Candidate DFU check (05ac:1227 / 05ac:1281)",
                 snap.dfu_state.label()
             ));
-            ipsw_row_status.set_subtitle(&format!(
+            ipsw_row_status.set_subtitle(&glib::markup_escape_text(&format!(
                 "[{}] {}",
                 snap.ipsw_catalog_state.label(),
                 snap.ipsw_catalog_summary
-            ));
+            )));
             ts_row.set_subtitle(&snap.generated_at.to_rfc3339());
             let steps_text = snap
                 .next_steps
@@ -457,6 +470,26 @@ pub fn build_dashboard(ctx: UiContext) -> ScrolledWindow {
                             hero_usb_lbl.set_text(&format!(
                                 "{} · {}",
                                 live_dev.hardware_ids, live_dev.usb_summary
+                            ));
+                        } else {
+                            let fallback_fam = match selected_target {
+                                TargetModel::MacMiniM1 => AppleDeviceFamily::MacMini,
+                                TargetModel::AppleSiliconMacBook | TargetModel::IntelMacBook => {
+                                    AppleDeviceFamily::MacBook
+                                }
+                            };
+                            set_device_hero_icon(&device_icon, fallback_fam);
+                            hero_model_lbl.set_text("No Apple USB Device Connected");
+                            hero_chip_lbl.set_text(&format!(
+                                "Selected Target Profile: {}",
+                                selected_target.display_name()
+                            ));
+                            hero_os_lbl.set_text(
+                                "Connect any iPhone, iPad, MacBook, or Mac mini via USB and click 'Start'.",
+                            );
+                            hero_usb_lbl.set_text(&format!(
+                                "DFU Port Hint: {}",
+                                selected_target.dfu_port_hint()
                             ));
                         }
 

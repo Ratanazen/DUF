@@ -1,8 +1,11 @@
 # Build artifacts & binaries
 target/
 dist/
+pkg/
+*.pkg.tar.*
 builds/src/
 builds/prefix/
+arch-apple-silicon-dfu-v2/bin/rios-usb-probe
 
 # Python caches
 __pycache__/

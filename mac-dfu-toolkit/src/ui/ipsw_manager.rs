@@ -1,6 +1,7 @@
 //! Async IPSW Manager view for Macmini9,1 (api.ipsw.me) with filtering, Copy URL,
 //! and user-approved resumable Download with live ProgressBar and Cancel support.
 
+use crate::config::AppConfig;
 use crate::models::diagnostic::CheckState;
 use crate::models::ipsw::{CatalogSigningStatus, IpswEntry};
 use crate::services::download::download_ipsw_with_cancel;
@@ -11,7 +12,7 @@ use crate::ui::UiContext;
 use gtk4::glib;
 use gtk4::prelude::*;
 use gtk4::{
-    Box as GtkBox, Button, CheckButton, Entry, Label, ListBox, ListBoxRow, Orientation,
+    Box as GtkBox, Button, CheckButton, Entry, FileDialog, Label, ListBox, ListBoxRow, Orientation,
     ProgressBar, ScrolledWindow, SelectionMode,
 };
 use libadwaita as adw;
@@ -47,6 +48,85 @@ pub fn build_ipsw_manager_view(ctx: UiContext) -> ScrolledWindow {
     disclaimer.set_xalign(0.0);
     disclaimer.add_css_class("dim-label");
     container.append(&disclaimer);
+
+    // Storage Space Readiness & Download Folder Picker Bar (prevents incomplete 100%-full disk failures)
+    let storage_banner = GtkBox::new(Orientation::Horizontal, 10);
+    storage_banner.add_css_class("dfu-banner-warn");
+    let storage_lbl = Label::new(Some("Checking download directory free space..."));
+    storage_lbl.set_xalign(0.0);
+    storage_lbl.set_hexpand(true);
+    storage_lbl.set_wrap(true);
+    storage_lbl.set_selectable(true);
+    let choose_dir_btn = Button::with_label("Choose Download Folder...");
+    choose_dir_btn.add_css_class("hero-glass-btn");
+    choose_dir_btn.set_valign(gtk4::Align::Center);
+    choose_dir_btn.set_tooltip_text(Some(
+        "Pick a folder or external drive with >= 26 GiB free space for macOS 27 IPSW downloads",
+    ));
+    storage_banner.append(&storage_lbl);
+    storage_banner.append(&choose_dir_btn);
+    container.append(&storage_banner);
+
+    let update_storage_banner = {
+        let ctx = ctx.clone();
+        let storage_banner = storage_banner.clone();
+        let storage_lbl = storage_lbl.clone();
+        move || {
+            let dir = ctx.config.borrow().download_dir.clone();
+            let (total_b, free_b) = query_disk_space_bytes(&dir);
+            let free_gib = free_b as f64 / (1024.0 * 1024.0 * 1024.0);
+            let total_gib = total_b as f64 / (1024.0 * 1024.0 * 1024.0);
+            storage_banner.remove_css_class("dfu-banner-ok");
+            storage_banner.remove_css_class("dfu-banner-warn");
+            storage_banner.remove_css_class("dfu-banner-off");
+            if free_gib >= 26.0 {
+                storage_banner.add_css_class("dfu-banner-ok");
+                storage_lbl.set_text(&format!(
+                    "[PASS] Download Folder: {} — {:.2} GiB free / {:.2} GiB total (Ready for macOS 27.2.1 23.84 GiB IPSW)",
+                    dir.display(),
+                    free_gib,
+                    total_gib
+                ));
+            } else {
+                storage_banner.add_css_class("dfu-banner-off");
+                storage_lbl.set_text(&format!(
+                    "[LOW DISK SPACE] Download Folder: {} — only {:.2} GiB free / {:.2} GiB total! macOS 27.2.1 IPSW needs ~25 GiB free. Free up space or click 'Choose Download Folder...' to save on an external drive. (ទំហំទំនេរមិនគ្រប់គ្រាន់ទេ ត្រូវការ >= 25 GiB!)",
+                    dir.display(),
+                    free_gib,
+                    total_gib
+                ));
+            }
+        }
+    };
+    update_storage_banner();
+
+    {
+        let ctx = ctx.clone();
+        let update_storage_banner = update_storage_banner.clone();
+        choose_dir_btn.connect_clicked(move |btn| {
+            let dlg = FileDialog::builder()
+                .title("Select IPSW Download Directory (>= 26 GiB Free)")
+                .build();
+            let root = btn.root().and_downcast::<gtk4::Window>();
+            let ctx = ctx.clone();
+            let update_storage_banner = update_storage_banner.clone();
+            dlg.select_folder(root.as_ref(), gtk4::gio::Cancellable::NONE, move |res| {
+                if let Ok(file) = res {
+                    if let Some(path) = file.path() {
+                        let mut cfg = ctx.config.borrow().clone();
+                        cfg.download_dir = path.clone();
+                        let _ = cfg.save_to(&AppConfig::default_config_path());
+                        *ctx.config.borrow_mut() = cfg;
+                        ctx.logger.info(
+                            "ipsw",
+                            &format!("Updated IPSW download directory to {}", path.display()),
+                        );
+                        update_storage_banner();
+                    }
+                }
+            });
+        });
+    }
 
     // Active Download Progress & Cancel Bar
     let dl_box = GtkBox::new(Orientation::Vertical, 6);
@@ -92,15 +172,34 @@ pub fn build_ipsw_manager_view(ctx: UiContext) -> ScrolledWindow {
         });
     }
 
+    let quick_bar = GtkBox::new(Orientation::Horizontal, 6);
+    let quick_lbl = Label::new(Some("Quick Filter:"));
+    quick_lbl.add_css_class("dim-label");
+    let q_all = Button::with_label("All");
+    let q_27 = Button::with_label("macOS 27");
+    let q_26 = Button::with_label("macOS 26");
+    let q_15 = Button::with_label("macOS 15");
+    quick_bar.append(&quick_lbl);
+    quick_bar.append(&q_all);
+    quick_bar.append(&q_27);
+    quick_bar.append(&q_26);
+    quick_bar.append(&q_15);
+    container.append(&quick_bar);
+
     let filter_bar = GtkBox::new(Orientation::Horizontal, 10);
     let search_entry = Entry::builder()
-        .placeholder_text("Filter by macOS version or build ID...")
+        .placeholder_text("Filter by macOS version (e.g. 27.2.1) or build ID (e.g. 26B131)...")
         .hexpand(true)
         .build();
     let signed_only = CheckButton::with_label("Catalog-Signed Only");
     filter_bar.append(&search_entry);
     filter_bar.append(&signed_only);
     container.append(&filter_bar);
+
+    for (btn, val) in [(q_all, ""), (q_27, "27."), (q_26, "26."), (q_15, "15.")] {
+        let entry_ref = search_entry.clone();
+        btn.connect_clicked(move |_| entry_ref.set_text(val));
+    }
 
     let status_label = Label::new(Some(
         "[NOT TESTED] Click 'Refresh Catalog' to fetch IPSW metadata from api.ipsw.me.",

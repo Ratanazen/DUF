@@ -4,6 +4,7 @@ use crate::ui::configurator::build_configurator_view;
 use crate::ui::dashboard::build_dashboard;
 use crate::ui::dfu::build_dfu_view;
 use crate::ui::diagnostics::build_diagnostics_view;
+use crate::ui::hdmi_display::build_hdmi_display_view;
 use crate::ui::ipsw_manager::build_ipsw_manager_view;
 use crate::ui::logs::build_logs_view;
 use crate::ui::reports::build_reports_view;
@@ -16,11 +17,16 @@ use crate::ui::usb_builder::build_usb_builder_view;
 use crate::ui::validation::build_validation_view;
 use crate::ui::UiContext;
 use gtk4::prelude::*;
-use gtk4::{Box as GtkBox, Label, Orientation, ScrolledWindow, Stack, StackTransitionType};
+use gtk4::{
+    gdk, Box as GtkBox, EventControllerKey, Label, ListBox, Orientation, ScrolledWindow, Stack,
+    StackTransitionType,
+};
 use libadwaita as adw;
 use libadwaita::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 fn build_about_view() -> ScrolledWindow {
     let container = GtkBox::new(Orientation::Vertical, 14);
@@ -50,15 +56,15 @@ fn build_about_view() -> ScrolledWindow {
         ),
         (
             "Core Modules Included",
-            "Apple Configurator Multi-Device Canvas · Overview Hero Inspector · Device & Dependency Diagnostics · USB/DFU Monitor · Async IPSW Manager (api.ipsw.me) · USB Installer & PKG Inspector · Download Validation (SHA-256 + BuildManifest) · 12-Stage Restore Guide · Live Task Manager · Activity Logs · Sanitized Reports · XDG Settings.",
+            "Apple Configurator Multi-Device Canvas · Overview Hero Inspector · Device &amp; Dependency Diagnostics · USB/DFU Monitor · Async IPSW Manager (api.ipsw.me) · USB Installer &amp; PKG Inspector · Download Validation (SHA-256 + BuildManifest) · 12-Stage Restore Guide · Live Task Manager · Activity Logs · Sanitized Reports · XDG Settings.",
         ),
         (
             "Supported Apple Devices (Read-Only)",
-            "Mac mini M1 (Macmini9,1 — 05ac:1901 / 1227 / 1281), Apple Silicon & Intel MacBooks, iMac, Mac Studio, iPhone, and iPad.",
+            "Mac mini M1 (Macmini9,1 — 05ac:1901 / 1227 / 1281), Apple Silicon &amp; Intel MacBooks, iMac, Mac Studio, iPhone, and iPad.",
         ),
         (
             "Verified vs. Experimental",
-            "VERIFIED: Read-only USB/sysfs/DFU inspection, fast IPSW BuildManifest & SHA-256 validation, official Apple Finder workflow. EXPERIMENTAL: Linux idevicerestore flashing (never launched automatically).",
+            "VERIFIED: Read-only USB/sysfs/DFU inspection, fast IPSW BuildManifest &amp; SHA-256 validation, official Apple Finder workflow. EXPERIMENTAL: Linux idevicerestore flashing (never launched automatically).",
         ),
         (
             "Activation Lock Policy",
@@ -90,6 +96,7 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
 
     let polling_active = Rc::new(Cell::new(false));
     let configurator_watch = Rc::new(Cell::new(false));
+    let hdmi_stop_signal = Arc::new(AtomicBool::new(false));
 
     let stack = Stack::new();
     stack.set_transition_type(if ctx.config.borrow().reduced_motion {
@@ -98,16 +105,18 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
         StackTransitionType::Crossfade
     });
 
+    let (dfu_view, dfu_poll_toggle) = build_dfu_view(ctx.clone(), polling_active.clone());
+    let (hdmi_view, stop_hdmi_preview) =
+        build_hdmi_display_view(ctx.clone(), hdmi_stop_signal.clone());
+
     stack.add_named(
         &build_configurator_view(ctx.clone(), configurator_watch.clone()),
         Some("configurator"),
     );
     stack.add_named(&build_dashboard(ctx.clone()), Some("overview"));
     stack.add_named(&build_diagnostics_view(ctx.clone()), Some("diagnostics"));
-    stack.add_named(
-        &build_dfu_view(ctx.clone(), polling_active.clone()),
-        Some("dfu"),
-    );
+    stack.add_named(&dfu_view, Some("dfu"));
+    stack.add_named(&hdmi_view, Some("hdmi_display"));
     stack.add_named(&build_ipsw_manager_view(ctx.clone()), Some("ipsw"));
     stack.add_named(&build_usb_builder_view(ctx.clone()), Some("usb_builder"));
     stack.add_named(&build_validation_view(ctx.clone()), Some("validation"));
@@ -115,15 +124,26 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
     stack.add_named(&build_tasks_view(ctx.clone()), Some("tasks"));
     stack.add_named(&build_logs_view(ctx.clone()), Some("logs"));
     stack.add_named(&build_reports_view(ctx.clone()), Some("reports"));
-    stack.add_named(&build_settings_view(ctx.clone()), Some("settings"));
+    stack.add_named(
+        &build_settings_view(ctx.clone(), stack.clone()),
+        Some("settings"),
+    );
     stack.add_named(&build_about_view(), Some("about"));
     stack.set_visible_child_name("configurator");
 
     let stack_for_nav = stack.clone();
     let poll_for_nav = polling_active.clone();
+    let dfu_toggle_for_nav = dfu_poll_toggle.clone();
+    let stop_hdmi_for_nav = stop_hdmi_preview.clone();
     let sidebar_list = build_sidebar(move |view_id| {
         if view_id != "dfu" && poll_for_nav.get() {
             poll_for_nav.set(false);
+            if dfu_toggle_for_nav.is_active() {
+                dfu_toggle_for_nav.set_active(false);
+            }
+        }
+        if view_id != "hdmi_display" {
+            stop_hdmi_for_nav();
         }
         stack_for_nav.set_visible_child_name(view_id);
     });
@@ -159,26 +179,87 @@ pub fn build_main_window(app: &adw::Application, ctx: UiContext) -> adw::Applica
 
     let window = adw::ApplicationWindow::builder()
         .application(app)
-        .title(concat!(
-            "Apple Silicon DFU Studio v",
-            env!("CARGO_PKG_VERSION")
-        ))
+        .title(concat!("DFU Studio v", env!("CARGO_PKG_VERSION")))
         .default_width(1140)
         .default_height(740)
         .content(&split_view)
         .build();
 
+    // Keyboard shortcuts: Ctrl+Q quit, Ctrl+1..7 quick sidebar navigation (keeps sidebar selection synced)
+    let select_sidebar_view = |list: &ListBox, target_id: &str| {
+        let mut idx = 0;
+        while let Some(row) = list.row_at_index(idx) {
+            if row.widget_name() == target_id {
+                list.select_row(Some(&row));
+                return;
+            }
+            idx += 1;
+        }
+    };
+
+    let key_ctrl = EventControllerKey::new();
+    let sidebar_for_keys = sidebar_list.clone();
+    let win_for_keys = window.clone();
+    key_ctrl.connect_key_pressed(move |_, key, _, mods| {
+        if mods.contains(gdk::ModifierType::CONTROL_MASK) {
+            match key {
+                gdk::Key::q | gdk::Key::Q => {
+                    win_for_keys.close();
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_1 => {
+                    select_sidebar_view(&sidebar_for_keys, "configurator");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_2 => {
+                    select_sidebar_view(&sidebar_for_keys, "overview");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_3 => {
+                    select_sidebar_view(&sidebar_for_keys, "dfu");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_4 => {
+                    select_sidebar_view(&sidebar_for_keys, "ipsw");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_5 => {
+                    select_sidebar_view(&sidebar_for_keys, "restore_guide");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_6 => {
+                    select_sidebar_view(&sidebar_for_keys, "logs");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_7 => {
+                    select_sidebar_view(&sidebar_for_keys, "settings");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                gdk::Key::_8 => {
+                    select_sidebar_view(&sidebar_for_keys, "hdmi_display");
+                    return gtk4::glib::Propagation::Stop;
+                }
+                _ => {}
+            }
+        }
+        gtk4::glib::Propagation::Proceed
+    });
+    window.add_controller(key_ctrl);
+
     let poll_on_close = polling_active.clone();
     let watch_on_close = configurator_watch.clone();
+    let hdmi_stop_on_close = hdmi_stop_signal.clone();
     let tasks_on_close = ctx.tasks.clone();
     let logger_on_close = ctx.logger.clone();
     window.connect_close_request(move |_| {
         poll_on_close.set(false);
         watch_on_close.set(false);
+        hdmi_stop_on_close.store(true, Ordering::SeqCst);
+        stop_hdmi_preview();
         tasks_on_close.cancel_all_running();
         logger_on_close.info(
             "app",
-            "Application closing; background polling and tasks stopped.",
+            "Application closing; background polling, HDMI preview, and tasks stopped.",
         );
         gtk4::glib::Propagation::Proceed
     });

@@ -1,0 +1,18 @@
+# DFU Studio — Least-Privilege Apple USB Diagnostic Access (Arch Linux / systemd)
+#
+# Why numbered 70-*?
+#   systemd evaluates /usr/lib/udev/rules.d/73-seat-late.rules to execute
+#   RUN{builtin}+="uaccess". Rules numbered >= 74 run too late for TAG+="uaccess"
+#   to apply dynamic POSIX ACLs. Numbering this file 70-* ensures the active
+#   local seat user receives rw- ACL access while preserving OWNER="usbmux"
+#   from /etc/udev/rules.d/99-usbmuxd-apple-silicon.rules and without stopping
+#   usbmuxd.service or granting broad world-writable device permissions.
+#
+# Scoped strictly to verified Apple USB Vendor ID (05ac) and specific PIDs:
+#   - 1227: Apple Mobile Device / Apple Silicon Mac DFU Mode (candidate)
+#   - 1281: Apple Recovery Mode (iBoot/iBEC)
+#   - 1901: Apple Silicon Mac Booted / recoveryOS USB CDC-NCM interface
+
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1227", TAG+="uaccess"
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1281", TAG+="uaccess"
+ACTION=="add|change|bind", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05ac", ATTR{idProduct}=="1901", TAG+="uaccess"

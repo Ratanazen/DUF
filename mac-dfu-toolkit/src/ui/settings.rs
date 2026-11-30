@@ -5,8 +5,8 @@ use crate::models::device::TargetModel;
 use crate::ui::UiContext;
 use gtk4::prelude::*;
 use gtk4::{
-    Box as GtkBox, Button, DropDown, Entry, Label, Orientation, ScrolledWindow, SpinButton,
-    StringList, Switch,
+    Box as GtkBox, Button, DropDown, Entry, Label, Orientation, ScrolledWindow, SpinButton, Stack,
+    StackTransitionType, StringList, Switch,
 };
 use libadwaita as adw;
 use libadwaita::prelude::*;
@@ -21,7 +21,7 @@ pub fn apply_theme(pref: ThemePreference) {
     }
 }
 
-pub fn build_settings_view(ctx: UiContext) -> ScrolledWindow {
+pub fn build_settings_view(ctx: UiContext, nav_stack: Stack) -> ScrolledWindow {
     let container = GtkBox::new(Orientation::Vertical, 14);
     container.set_margin_top(18);
     container.set_margin_bottom(18);
@@ -155,6 +155,7 @@ pub fn build_settings_view(ctx: UiContext) -> ScrolledWindow {
         let dl_entry = dl_entry.clone();
         let rep_entry = rep_entry.clone();
         let status_lbl = status_lbl.clone();
+        let nav_stack = nav_stack.clone();
 
         save_btn.connect_clicked(move |_| {
             let theme = match theme_dd.selected() {
@@ -180,6 +181,11 @@ pub fn build_settings_view(ctx: UiContext) -> ScrolledWindow {
             match updated.save_to(&path) {
                 Ok(()) => {
                     apply_theme(updated.theme);
+                    nav_stack.set_transition_type(if updated.reduced_motion {
+                        StackTransitionType::None
+                    } else {
+                        StackTransitionType::Crossfade
+                    });
                     *ctx.config.borrow_mut() = updated;
                     status_lbl.set_text(&format!("[PASS] Saved settings to {}", path.display()));
                     ctx.logger.info("settings", "Configuration saved.");
@@ -200,6 +206,11 @@ pub fn build_settings_view(ctx: UiContext) -> ScrolledWindow {
             let path = AppConfig::default_config_path();
             let _ = def.save_to(&path);
             apply_theme(def.theme);
+            nav_stack.set_transition_type(if def.reduced_motion {
+                StackTransitionType::None
+            } else {
+                StackTransitionType::Crossfade
+            });
             theme_dd.set_selected(0);
             reduced_switch.set_active(def.reduced_motion);
             target_dd.set_selected(0);

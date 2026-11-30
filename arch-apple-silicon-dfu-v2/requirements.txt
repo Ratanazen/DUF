@@ -1,0 +1,7 @@
+# Arch Linux Apple Silicon DFU Toolkit v3.0 — Python Dependencies
+# Core USB/sysfs/DFU diagnostics and CLI require Python 3.11+ standard library only.
+# Prefer native Arch Linux packages (`sudo pacman -S pyside6 python-requests python-pyusb`).
+PySide6>=6.6
+requests>=2.31
+pyusb>=1.2
+pytest>=8.0

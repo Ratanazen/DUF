@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DFU Studio
+GenericName=Apple USB & DFU Diagnostics
+Comment=Read-only Apple Silicon USB & DFU diagnostics, IPSW validation, and official recovery guide
+Exec=mac-dfu-toolkit
+Icon=/usr/share/mac-dfu-toolkit/mac-mini-hero.svg
+Terminal=false
+Categories=Utility;System;
+Keywords=DFU;Apple;USB;Mac;IPSW;Diagnostics;
+StartupNotify=true

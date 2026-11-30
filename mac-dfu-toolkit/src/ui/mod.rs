@@ -2,6 +2,7 @@ pub mod configurator;
 pub mod dashboard;
 pub mod dfu;
 pub mod diagnostics;
+pub mod hdmi_display;
 pub mod ipsw_manager;
 pub mod logs;
 pub mod reports;
